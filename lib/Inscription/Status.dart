@@ -1,6 +1,7 @@
 import 'Home_Header.dart';
 import 'Education.dart';
 import 'package:flutter/material.dart';
+// import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'button.dart';
 
 class Status extends StatelessWidget {
@@ -21,7 +22,7 @@ class Status extends StatelessWidget {
 
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35; 
-    const double overlap = 60; //c pour la mettre le deuxiéme image sur 
+    const double overlap = 60; 
 
     const double paddingHeight = 700;
 
@@ -32,6 +33,7 @@ class Status extends StatelessWidget {
       body: SingleChildScrollView(
         child: Stack(
           children: [
+            // 1. En-tête Focus Day
             const HomeHeader(),
 
             Positioned(
@@ -42,6 +44,7 @@ class Status extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
+                // backgroundcolor : Backgroundcolors
                 color: Color(0xFFF9F3EF),
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: [
@@ -55,10 +58,12 @@ class Status extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _TitredeSection(),
+                  // Titre de la section
+                  _buildTitleSection(),
                   
                   const SizedBox(height: 30),
 
+                  // Champ 1 : Entreprise/Usage personnel (Dropdown)
                   _buildDropdownField(
                     label: "Entreprise/Usage personnel",
                     hint: "Sélectionner une option",
@@ -66,6 +71,7 @@ class Status extends StatelessWidget {
 
                   const SizedBox(height: 50),
 
+                  // Champ 2 : Info (TextField multiligne)
                   _buildMultilineTextField(
                     label: "INfo",
                     hint: "Consultant en cybersécurité, je suis passionné par ...",
@@ -73,7 +79,8 @@ class Status extends StatelessWidget {
 
                   const SizedBox(height: 60),
 
-                  _NavigationButtons(context),
+                  // Boutons navigation (Back et Next)
+                  _buildNavigationButtons(context),
                 ],
               ),
             ),
@@ -88,7 +95,7 @@ class Status extends StatelessWidget {
 
   //  Widgets de construction  
 
-  Widget _TitredeSection() {
+  Widget _buildTitleSection() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -97,7 +104,7 @@ class Status extends StatelessWidget {
           child: Text(
             "Informations professionnel",
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold,color: Color(0xFF1B3C53)),
-            textAlign: TextAlign.center, // c pour Centrer le texte 1
+            textAlign: TextAlign.center, // Centrage du texte 1
           ),
         ),
         SizedBox(height: 5),
@@ -111,7 +118,7 @@ class Status extends StatelessWidget {
               decoration: TextDecoration.underline, 
               color: Color(0xFF1B3C53), 
             ),
-            textAlign: TextAlign.center, // c pour Centrer le du texte 2
+            textAlign: TextAlign.center, // Centrage du texte 2
           ),
         ),
       ],
@@ -137,6 +144,7 @@ class Status extends StatelessWidget {
             DropdownMenuItem(value: 'Personnel', child: Text('Usage personnel')),
           ],
           onChanged: (String? newValue) {
+            // Logique de changement de valeur
           },
         ),
       ],
@@ -145,8 +153,8 @@ class Status extends StatelessWidget {
 
   Widget _buildMultilineTextField({required String label, required String hint}) {
     return TextField(
-      maxLines: 4, //nb ligne maximale
-      minLines: 4, //nb ligne minimal
+      maxLines: 4, 
+      minLines: 4,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -160,11 +168,11 @@ class Status extends StatelessWidget {
     );
   }
 
-  Widget _NavigationButtons(BuildContext context) {
+  Widget _buildNavigationButtons(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Bouton suivant
+        // Bouton Back
         CircularNextButton(
           text: "Back",
           icon: Icons.arrow_back_outlined,
@@ -178,7 +186,7 @@ class Status extends StatelessWidget {
 
         const SizedBox(width: 80),
 
-        // Bouton précedent
+        // Bouton Next
         CircularNextButton(
           text: "NEXT",
           icon: Icons.arrow_forward_outlined,

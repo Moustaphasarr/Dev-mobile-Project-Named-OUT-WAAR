@@ -1,7 +1,6 @@
 import 'Security.dart';
 import 'Home_Header.dart';
 import 'package:flutter/material.dart';
-// import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'button.dart';
 
 
@@ -63,9 +62,7 @@ class EducationPage extends StatelessWidget {
                     buildLabeledField(
                       "Diplome/Certification", 
                       "Licence en ../BTS/..", 
-                      // FontAwesomeIcons.graduationCap,
-                      Icons.school, 
-                      // Icons.graduationCap,
+                      Icons.grade_outlined,
                     ),
 
                     const SizedBox(height: 40),

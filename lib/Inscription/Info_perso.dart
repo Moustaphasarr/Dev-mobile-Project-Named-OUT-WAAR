@@ -25,7 +25,7 @@ class InfoPage extends StatelessWidget {
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
 
-    //const double paddingHeight = 1000; 
+    const double paddingHeight = 1000; 
 
     return Scaffold (
 
@@ -61,7 +61,6 @@ class InfoPage extends StatelessWidget {
                     const Text(
                       "Informations personnelles",
                       style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.start,
                     ),
                     const SizedBox(height: 50),
 
@@ -96,7 +95,7 @@ class InfoPage extends StatelessWidget {
                         CircularNextButton(
                           text: "Back",
                           icon: Icons.arrow_back_outlined, 
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () {},//=> Navigator.of(context).pop(),
                           backgroundColor: const Color(0xFF283A4F),
                           iconColor: Colors.white,
                           textColor: const Color(0xFF283A4F),
@@ -122,13 +121,14 @@ class InfoPage extends StatelessWidget {
               ),
             ),
 
-           // SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
           ],
         ),
       ), 
     ); 
   }
 
+  // NOUVELLE FONCTION POUR LE FORMAT ÉTIQUETTE + CHAMP
   Widget buildLabeledField(String label, String hint, IconData icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

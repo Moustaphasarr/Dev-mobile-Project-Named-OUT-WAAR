@@ -188,7 +188,6 @@ class _FormulaireconnexionState extends State<Formulaireconnexion> {
                   fontWeight: FontWeight.w500
                 ),
                 )
-                
                 ),
             )
           ],

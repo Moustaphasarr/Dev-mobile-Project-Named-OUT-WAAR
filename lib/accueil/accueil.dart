@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:outwarr/login/login.dart';
-import '/Inscription/Info_perso.dart';
+import 'package:outwarr/Inscription/Info_perso.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
               onPressed:(){
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context)=>InfoPage()) );                
+                  MaterialPageRoute(builder: (context)=>InfoPage()) );
               } ,
                child: Text("Créer un compte",
                style: TextStyle(

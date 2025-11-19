@@ -23,7 +23,7 @@ class EducationPage extends StatelessWidget {
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
 
-    const double paddingHeight = 700; 
+    const double paddingHeight = 1000; 
 
     return Scaffold (
       
@@ -65,7 +65,7 @@ class EducationPage extends StatelessWidget {
                       Icons.grade_outlined,
                     ),
 
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 30),
                     
                     buildLabeledField(
                       "Etablissement", 
@@ -73,7 +73,7 @@ class EducationPage extends StatelessWidget {
                       null 
                     ),
 
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 25),
 
                     buildLabeledField(
                       "Compétences clés", 
@@ -114,7 +114,7 @@ class EducationPage extends StatelessWidget {
               ),
             ),
 
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 50), 
           ],
         ),
       ), 

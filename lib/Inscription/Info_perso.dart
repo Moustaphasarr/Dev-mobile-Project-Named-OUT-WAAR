@@ -25,7 +25,7 @@ class InfoPage extends StatelessWidget {
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
 
-    const double paddingHeight = 1000; 
+    const double paddingHeight = 700; 
 
     return Scaffold (
 
@@ -121,7 +121,7 @@ class InfoPage extends StatelessWidget {
               ),
             ),
 
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 0), 
           ],
         ),
       ), 

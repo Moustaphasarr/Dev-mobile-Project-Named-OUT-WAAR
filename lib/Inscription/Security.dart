@@ -28,7 +28,7 @@ class _SecurityPageState extends State<SecurityPage> {
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
 
-    const double paddingHeight = 700; 
+    const double paddingHeight = 2000; 
 
     return Scaffold (
       
@@ -68,7 +68,7 @@ class _SecurityPageState extends State<SecurityPage> {
 
                     // Mot de passe 1
                     _buildPasswordField(
-                      label: "Passeword", 
+                      label: "Password", 
                       hint: "DKSG5@3SDF8_F", 
                       isVisible: _isPasswordVisible,
                       onToggle: () {
@@ -78,7 +78,7 @@ class _SecurityPageState extends State<SecurityPage> {
                       },
                     ),
 
-                    const SizedBox(height: 50),
+                    const SizedBox(height: 30),
                     
                     //Mot de passe 2
                     _buildPasswordField(
@@ -122,7 +122,7 @@ class _SecurityPageState extends State<SecurityPage> {
                       ],
                     ),
                     
-                    const SizedBox(height: 80), 
+                    const SizedBox(height: 20), 
                   ],
                 ),
               ),

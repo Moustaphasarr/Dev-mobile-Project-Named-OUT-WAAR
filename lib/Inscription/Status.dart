@@ -85,7 +85,7 @@ class Status extends StatelessWidget {
               ),
             ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 200), 
 
           ],
         ),

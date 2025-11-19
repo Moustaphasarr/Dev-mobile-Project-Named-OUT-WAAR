@@ -60,7 +60,7 @@ class EnregistrerInfo extends StatelessWidget {
                   // Titre de la section
                   //_buildTitleSection(),
                   const Text(
-                  "Avec notre appli, le chômage ne dure pas  \net/ou trouvez les meilleurs talents \nsénégalais, simplement et rapidement.",
+                  "Vous etes sur le point de finaliser votre  \nprofil.Enregistrer vos information et \nenrechissez votre profil aprés création.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF1B3C53),
@@ -88,13 +88,13 @@ class EnregistrerInfo extends StatelessWidget {
                       onPressed: () => navigateToNextPage(context),
                     ),
 
-                    const SizedBox(height: 400),
+                    const SizedBox(height: 160),
                   ],
                 ),
               ),
               ),
 
-              SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+              SizedBox(height: size.height * headerHeightFraction + paddingHeight - 300), 
 
             ],
           ),

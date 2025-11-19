@@ -113,7 +113,7 @@ class NextPage1 extends StatelessWidget {
               ),
             ),
 
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 100), 
           ],
         ),
       ), 

@@ -1,7 +1,10 @@
+import 'package:outwarr/services/save_data_service.dart';
+
 import 'Home_Header.dart';
 import 'package:flutter/material.dart';
 import 'button.dart'; 
 import 'Enregistrer.dart'; 
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SecurityPage extends StatefulWidget {
   const SecurityPage ({super.key});
@@ -14,12 +17,83 @@ class _SecurityPageState extends State<SecurityPage> {
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
 
-  void navigateToNextPage(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const EnregistrerInfo(),
-      ),
-    );
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  final saveDataService = SaveDataService();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void navigateToNextPage(BuildContext context) async {
+    if (_passwordController.text != _confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Les mots de passe ne correspondent pas'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (_passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Veuillez entrer un mot de passe'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (_passwordController.text.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Le mot de passe doit contenir au moins 6 caractères'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() => _isLoading = true);
+
+    try {
+      await saveDataService.finalizeRegistration(
+        _passwordController.text,
+      );
+
+      setState(() => _isLoading = false);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Inscription réussie ! 🎉'),
+            backgroundColor: Colors.green,
+          ),
+        );
+
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => const EnregistrerInfo(),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erreur : $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -66,11 +140,11 @@ class _SecurityPageState extends State<SecurityPage> {
 
                     const SizedBox(height: 50),
 
-                    // Mot de passe 1
                     _buildPasswordField(
                       label: "Password", 
                       hint: "DKSG5@3SDF8_F", 
                       isVisible: _isPasswordVisible,
+                      controller: _passwordController, 
                       onToggle: () {
                         setState(() {
                           _isPasswordVisible = !_isPasswordVisible;
@@ -80,11 +154,11 @@ class _SecurityPageState extends State<SecurityPage> {
 
                     const SizedBox(height: 30),
                     
-                    //Mot de passe 2
                     _buildPasswordField(
                       label: "Confirmer votre mot de passe", 
                       hint: "DKSG5@3SDF8_F", 
                       isVisible: _isConfirmPasswordVisible,
+                      controller: _confirmPasswordController, 
                       onToggle: () {
                         setState(() {
                           _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
@@ -97,7 +171,6 @@ class _SecurityPageState extends State<SecurityPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Le bouton précédent 
                         CircularNextButton(
                           text: "Back",
                           icon: Icons.arrow_back_outlined, 
@@ -107,10 +180,8 @@ class _SecurityPageState extends State<SecurityPage> {
                           textColor: const Color(0xFF283A4F),
                         ),
 
-                        // pour les espacement
                         const SizedBox(width: 120),
 
-                        // le bouton suivant
                         CircularNextButton(
                           text: "Next",
                           icon: Icons.arrow_forward_outlined, 
@@ -169,6 +240,7 @@ class _SecurityPageState extends State<SecurityPage> {
     required String label,
     required String hint,
     required bool isVisible,
+    required TextEditingController controller,
     required VoidCallback onToggle, 
   }) {
     return Column(
@@ -185,6 +257,7 @@ class _SecurityPageState extends State<SecurityPage> {
         const SizedBox(height: 8), 
 
         TextField(
+          controller: controller,
           obscureText: !isVisible, 
           decoration: InputDecoration(
             hintText: hint,

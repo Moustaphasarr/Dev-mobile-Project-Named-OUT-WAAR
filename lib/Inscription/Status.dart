@@ -1,21 +1,29 @@
 import 'Home_Header.dart';
 import 'Education.dart';
 import 'package:flutter/material.dart';
-// import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'button.dart';
+import '../services/save_data_service.dart'; 
+
 
 class Status extends StatelessWidget {
-  const Status({super.key});
 
-  void navigateToNextPage(BuildContext context) async{
+    final infoController = TextEditingController();
+    String? selectedEntreprise; // Pour stocker la valeur du dropdown
+    final saveDataService = SaveDataService();
 
-    await Future.delayed(Duration(milliseconds: 300));
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const EducationPage(),
-      ),
-    );
-  }
+    void navigateToNextPage(BuildContext context) async{
+        saveDataService.saveStatusData(
+        selectedEntreprise ?? '', // Si rien sélectionné, envoyer string vide
+        infoController.text.trim(),
+      );
+
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const EducationPage(),
+        ),
+      );
+    }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +41,6 @@ class Status extends StatelessWidget {
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // 1. En-tête Focus Day
             const HomeHeader(),
 
             Positioned(
@@ -44,7 +51,6 @@ class Status extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                // backgroundcolor : Backgroundcolors
                 color: Color(0xFFF9F3EF),
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: [
@@ -63,23 +69,24 @@ class Status extends StatelessWidget {
                   
                   const SizedBox(height: 30),
 
-                  // Champ 1 : Entreprise/Usage personnel (Dropdown)
                   _buildDropdownField(
                     label: "Entreprise/Usage personnel",
-                    hint: "Sélectionner une option",
+                      hint: "Sélectionner une option",
+                      onChanged: (value) {
+                        selectedEntreprise = value; 
+                      },
                   ),
 
                   const SizedBox(height: 50),
 
-                  // Champ 2 : Info (TextField multiligne)
                   _buildMultilineTextField(
                     label: "INfo",
                     hint: "Consultant en cybersécurité, je suis passionné par ...",
+                    controller: infoController, 
                   ),
 
                   const SizedBox(height: 60),
 
-                  // Boutons navigation (Back et Next)
                   _buildNavigationButtons(context),
                 ],
               ),
@@ -93,7 +100,6 @@ class Status extends StatelessWidget {
     );
   }
 
-  //  Widgets de construction  
 
   Widget _buildTitleSection() {
     return const Column(
@@ -104,7 +110,7 @@ class Status extends StatelessWidget {
           child: Text(
             "Informations professionnel",
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold,color: Color(0xFF1B3C53)),
-            textAlign: TextAlign.center, // Centrage du texte 1
+            textAlign: TextAlign.center, 
           ),
         ),
         SizedBox(height: 5),
@@ -118,14 +124,15 @@ class Status extends StatelessWidget {
               decoration: TextDecoration.underline, 
               color: Color(0xFF1B3C53), 
             ),
-            textAlign: TextAlign.center, // Centrage du texte 2
+            textAlign: TextAlign.center, 
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDropdownField({required String label, required String hint}) {
+  Widget _buildDropdownField({required String label, required String hint , required Function(String?) onChanged, 
+}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -143,18 +150,18 @@ class Status extends StatelessWidget {
             DropdownMenuItem(value: 'Entreprise', child: Text('Entreprise')),
             DropdownMenuItem(value: 'Personnel', child: Text('Usage personnel')),
           ],
-          onChanged: (String? newValue) {
-            // Logique de changement de valeur
-          },
+          onChanged: onChanged, 
         ),
       ],
     );
   }
 
-  Widget _buildMultilineTextField({required String label, required String hint}) {
+  Widget _buildMultilineTextField({required String label, required String hint,required TextEditingController controller, 
+}) {
     return TextField(
       maxLines: 4, 
       minLines: 4,
+      controller: controller,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -162,7 +169,6 @@ class Status extends StatelessWidget {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
         ),
-        // Rendre le champ plus grand pour correspondre à l'image
         contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15), 
       ),
     );
@@ -172,7 +178,6 @@ class Status extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Bouton Back
         CircularNextButton(
           text: "Back",
           icon: Icons.arrow_back_outlined,
@@ -186,11 +191,10 @@ class Status extends StatelessWidget {
 
         const SizedBox(width: 80),
 
-        // Bouton Next
         CircularNextButton(
           text: "NEXT",
           icon: Icons.arrow_forward_outlined,
-          onPressed: () => navigateToNextPage(context),
+          onPressed:()  => navigateToNextPage(context), 
           backgroundColor: const Color(0xFF283A4F),
           iconColor: Colors.white,
           textColor: const Color(0xFF283A4F),

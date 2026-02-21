@@ -2,23 +2,37 @@ import 'Security.dart';
 import 'Home_Header.dart';
 import 'package:flutter/material.dart';
 import 'button.dart';
+import '../services/save_data_service.dart'; // AJOUTER
 
 
 class EducationPage extends StatelessWidget {
   const EducationPage ({super.key});
 
-  void navigateToNextPage(BuildContext context) async{
 
-    await Future.delayed(Duration(milliseconds: 300));
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const SecurityPage(),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
+
+    final diplomeController = TextEditingController();
+    final etablissementController = TextEditingController();
+    final competencesController = TextEditingController();
+    final saveDataService = SaveDataService(); 
+
+    void navigateToNextPage(BuildContext context) async{
+        saveDataService.saveEducationData(
+        diplomeController.text.trim(),
+        etablissementController.text.trim(),
+        competencesController.text.trim(),
+      );
+
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const SecurityPage(),
+        ),
+      );
+  }
+
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
@@ -63,6 +77,7 @@ class EducationPage extends StatelessWidget {
                       "Diplome/Certification", 
                       "Licence en ../BTS/..", 
                       Icons.grade_outlined,
+                      diplomeController, 
                     ),
 
                     const SizedBox(height: 30),
@@ -70,7 +85,8 @@ class EducationPage extends StatelessWidget {
                     buildLabeledField(
                       "Etablissement", 
                       "Université Gaston Berger",
-                      null 
+                      null ,
+                      etablissementController 
                     ),
 
                     const SizedBox(height: 25),
@@ -78,7 +94,9 @@ class EducationPage extends StatelessWidget {
                     buildLabeledField(
                       "Compétences clés", 
                       "Université Gaston Berger",
-                      null
+                      null,
+                      competencesController, 
+
                     ),
 
                     const SizedBox(height: 25),
@@ -152,7 +170,8 @@ class EducationPage extends StatelessWidget {
   }
 
 
-  Widget buildLabeledField(String label, String hint, IconData? icon ) {
+  Widget buildLabeledField(String label, String hint, IconData? icon,TextEditingController controller, // AJOUTER CE PARAMÈTRE
+) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -169,6 +188,7 @@ class EducationPage extends StatelessWidget {
 
         //  Le champ de texte 
         TextField(
+          controller: controller,
           decoration: InputDecoration(
             hintText: hint, 
             hintStyle: TextStyle(color: Colors.grey[400]),

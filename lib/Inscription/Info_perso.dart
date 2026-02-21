@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'button.dart';
 import 'next_page1.dart';
 import 'Home_Header.dart';
+import '../services/save_data_service.dart'; 
+
+
+
 
 class InfoPage extends StatelessWidget {
   const InfoPage ({super.key});
@@ -10,8 +14,20 @@ class InfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+    final nomController = TextEditingController();
+    final prenomController = TextEditingController();
+    final emailController = TextEditingController();
+    final saveDataService = SaveDataService();
+
   
     void navigateToNextPage() async{
+
+
+        saveDataService.saveInfoPageData(
+        nomController.text.trim(),
+        prenomController.text.trim(),
+        emailController.text.trim(),
+      );
 
       await Future.delayed(Duration(milliseconds: 300));
       Navigator.of(context).push(
@@ -68,40 +84,41 @@ class InfoPage extends StatelessWidget {
                       "Nom", 
                       "Votre nom", 
                       Icons.account_circle,
+                      nomController,
                     ),
 
                     const SizedBox(height: 40),
                     
                     buildLabeledField(
-                      "Prenom", // Label en haut
-                      "Votre prenom", // Hint à l'intérieur
+                      "Prenom", 
+                      "Votre prenom",
                       Icons.account_circle, 
+                      prenomController,
                     ),
 
                     const SizedBox(height: 40),
 
                     buildLabeledField(
                       "Email", 
-                      "Example@Gmail.com", // Hint à l'intérieur
+                      "Example@Gmail.com", 
                       Icons.mark_email_unread, 
+                      emailController,
                     ),
 
                     const SizedBox(height: 25),
 
-                    // Boutons navigation
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CircularNextButton(
                           text: "Back",
                           icon: Icons.arrow_back_outlined, 
-                          onPressed: () {},//=> Navigator.of(context).pop(),
+                          onPressed: () => Navigator.of(context).pop(),
                           backgroundColor: const Color(0xFF283A4F),
                           iconColor: Colors.white,
                           textColor: const Color(0xFF283A4F),
                         ),
 
-                        // ESPACE HORIZONTAL
                         const SizedBox(width: 120),
 
                         CircularNextButton(
@@ -121,19 +138,17 @@ class InfoPage extends StatelessWidget {
               ),
             ),
 
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 0), 
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
           ],
         ),
       ), 
     ); 
   }
 
-  // NOUVELLE FONCTION POUR LE FORMAT ÉTIQUETTE + CHAMP
-  Widget buildLabeledField(String label, String hint, IconData icon) {
+  Widget buildLabeledField(String label, String hint, IconData icon , TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Le texte de l'étiquette (en haut)
         Text(
           label,
           style: const TextStyle(
@@ -144,8 +159,8 @@ class InfoPage extends StatelessWidget {
         ),
         const SizedBox(height: 8), 
 
-        // 2. Le champ de texte (boîte stylisée)
         TextField(
+          controller: controller,
           decoration: InputDecoration(
             hintText: hint, 
             hintStyle: TextStyle(color: Colors.grey[400]),

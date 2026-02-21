@@ -2,23 +2,32 @@ import 'Home_Header.dart';
 import 'package:flutter/material.dart';
 import 'button.dart';
 import 'Status.dart';
+import '../services/save_data_service.dart'; 
 
 class NextPage1 extends StatelessWidget {
   const NextPage1 ({super.key});
 
-  void navigateToNextPage(BuildContext context) async{
-
-    await Future.delayed(Duration(milliseconds: 300));
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const Status(),
-      ),
-    );
-  }
-
-
   @override
   Widget build(BuildContext context) {
+
+    final telephoneController = TextEditingController();
+    final villeController = TextEditingController();
+    final saveDataService = SaveDataService(); // AJOUTER
+
+    void navigateToNextPage(BuildContext context) async{
+        saveDataService.saveNextPage1Data(
+        telephoneController.text.trim(),
+        villeController.text.trim(),
+      );
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) =>  Status(),
+        ),
+      );
+    }
+
+
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35; 
     const double overlap = 60; 
@@ -66,6 +75,7 @@ class NextPage1 extends StatelessWidget {
                       "Numéro de téléphone", 
                       "+221 77 XXX XX XX", 
                       Icons.ring_volume,
+                      telephoneController,
                     ),
 
                     const SizedBox(height: 40),
@@ -74,6 +84,7 @@ class NextPage1 extends StatelessWidget {
                       "Ville", 
                       "Dakar,Sénégal", 
                       Icons.map,
+                      villeController,
                     ),
 
                     const SizedBox(height: 40),
@@ -93,7 +104,6 @@ class NextPage1 extends StatelessWidget {
                           textColor: const Color(0xFF283A4F),
                         ),
 
-                        // ESPACE HORIZONTAL
                         const SizedBox(width: 120),
 
                         CircularNextButton(
@@ -120,12 +130,10 @@ class NextPage1 extends StatelessWidget {
     ); 
   }
 
-  // NOUVELLE FONCTION POUR LE FORMAT ÉTIQUETTE + CHAMP
-  Widget buildLabeledField(String label, String hint, IconData icon) {
+  Widget buildLabeledField(String label, String hint, IconData icon , TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Le texte de l'étiquette (en haut)
         Text(
           label,
           style: const TextStyle(
@@ -135,8 +143,8 @@ class NextPage1 extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8), 
-        // 2. Le champ de texte (boîte stylisée)
         TextField(
+          controller:controller,
           decoration: InputDecoration(
             hintText: hint, 
             hintStyle: TextStyle(color: Colors.grey[400]),

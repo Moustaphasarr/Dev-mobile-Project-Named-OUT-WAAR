@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'Security.dart';
 import 'button.dart';
-import '../services/save_data_service.dart'; // AJOUTER
 
 class EducationPage extends StatefulWidget {
   const EducationPage({super.key});
@@ -11,7 +10,6 @@ class EducationPage extends StatefulWidget {
   State<EducationPage> createState() => _EducationPageState();
 }
 
-<<<<<<< HEAD
 class _EducationPageState extends State<EducationPage> {
   final _formKey = GlobalKey<FormState>();
   final _diplomaController = TextEditingController();
@@ -38,53 +36,18 @@ class _EducationPageState extends State<EducationPage> {
       ),
     );
   }
-=======
-
->>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 
   @override
   Widget build(BuildContext context) {
-
-    final diplomeController = TextEditingController();
-    final etablissementController = TextEditingController();
-    final competencesController = TextEditingController();
-    final saveDataService = SaveDataService(); 
-
-    void navigateToNextPage(BuildContext context) async{
-        saveDataService.saveEducationData(
-        diplomeController.text.trim(),
-        etablissementController.text.trim(),
-        competencesController.text.trim(),
-      );
-
-      await Future.delayed(Duration(milliseconds: 300));
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => const SecurityPage(),
-        ),
-      );
-  }
-
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35;
     const double overlap = 60;
     const double paddingHeight = 700;
 
-<<<<<<< HEAD
     return Scaffold(
       backgroundColor: const Color(0xFFF9F3EF),
       body: SingleChildScrollView(
         child: Stack(
-=======
-    const double paddingHeight = 1000; 
-
-    return Scaffold (
-      
-      backgroundColor: const Color(0xFFF9F3EF), 
-
-      body : SingleChildScrollView(
-        child : Stack(
->>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           children: [
             const HomeHeader(),
             Positioned(
@@ -105,7 +68,6 @@ class _EducationPageState extends State<EducationPage> {
                     )
                   ],
                 ),
-<<<<<<< HEAD
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -184,74 +146,6 @@ class _EducationPageState extends State<EducationPage> {
               ),
             ),
             SizedBox(height: size.height * headerHeightFraction + paddingHeight),
-=======
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildTitleSection(),
-                    const SizedBox(height: 50),
-
-                    buildLabeledField(
-                      "Diplome/Certification", 
-                      "Licence en ../BTS/..", 
-                      Icons.grade_outlined,
-                      diplomeController, 
-                    ),
-
-                    const SizedBox(height: 30),
-                    
-                    buildLabeledField(
-                      "Etablissement", 
-                      "Université Gaston Berger",
-                      null ,
-                      etablissementController 
-                    ),
-
-                    const SizedBox(height: 25),
-
-                    buildLabeledField(
-                      "Compétences clés", 
-                      "Université Gaston Berger",
-                      null,
-                      competencesController, 
-
-                    ),
-
-                    const SizedBox(height: 25),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircularNextButton(
-                          text: "Back",
-                          icon: Icons.arrow_back_outlined, 
-                          onPressed: () => Navigator.of(context).pop(),
-                          backgroundColor: const Color(0xFF283A4F),
-                          iconColor: Colors.white,
-                          textColor: const Color(0xFF283A4F),
-                        ),
-
-                        const SizedBox(width: 120),
-
-                        CircularNextButton(
-                          text: "Next",
-                          icon: Icons.arrow_forward_outlined, 
-                          onPressed:()  => navigateToNextPage(context),
-                          backgroundColor: const Color(0xFF283A4F),
-                          iconColor: Colors.white,
-                          textColor: const Color(0xFF283A4F), 
-                        )
-                      ],
-                    ),
-                    
-                    const SizedBox(height: 30), 
-                  ],
-                ),
-              ),
-            ),
-
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 50), 
->>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           ],
         ),
       ),
@@ -288,7 +182,6 @@ class _EducationPageState extends State<EducationPage> {
     );
   }
 
-<<<<<<< HEAD
   Widget _buildLabeledField({
     required String label,
     required String hint,
@@ -296,11 +189,6 @@ class _EducationPageState extends State<EducationPage> {
     required TextEditingController controller,
     required String? Function(String?) validator,
   }) {
-=======
-
-  Widget buildLabeledField(String label, String hint, IconData? icon,TextEditingController controller, // AJOUTER CE PARAMÈTRE
-) {
->>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -312,19 +200,11 @@ class _EducationPageState extends State<EducationPage> {
             color: Color(0xFF283A4F),
           ),
         ),
-<<<<<<< HEAD
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           validator: validator,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-=======
-        const SizedBox(height: 8), 
-
-        //  Le champ de texte 
-        TextField(
-          controller: controller,
->>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),

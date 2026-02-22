@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'Status.dart';
 import 'button.dart';
+import '../services/save_data_service.dart';
 
 class NextPage1 extends StatefulWidget {
   const NextPage1({super.key});
@@ -26,13 +27,16 @@ class _NextPage1State extends State<NextPage1> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    SaveDataService().saveNextPage1Data(
+      _phoneController.text.trim(),
+      _cityController.text.trim(),
+    );
+
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const Status(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const Status()));
   }
 
   @override
@@ -63,7 +67,7 @@ class _NextPage1State extends State<NextPage1> {
                       color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: Form(
@@ -73,7 +77,10 @@ class _NextPage1State extends State<NextPage1> {
                     children: [
                       const Text(
                         "Informations personnelles",
-                        style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 50),
                       _buildLabeledField(
@@ -86,7 +93,10 @@ class _NextPage1State extends State<NextPage1> {
                           if (value == null || value.trim().isEmpty) {
                             return "Le numero de telephone est obligatoire";
                           }
-                          final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+                          final digits = value.replaceAll(
+                            RegExp(r'[^0-9]'),
+                            '',
+                          );
                           if (digits.length < 9) {
                             return "Veuillez entrer un numero valide";
                           }
@@ -129,7 +139,7 @@ class _NextPage1State extends State<NextPage1> {
                             backgroundColor: const Color(0xFF283A4F),
                             iconColor: Colors.white,
                             textColor: const Color(0xFF283A4F),
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 30),
@@ -138,7 +148,9 @@ class _NextPage1State extends State<NextPage1> {
                 ),
               ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+            SizedBox(
+              height: size.height * headerHeightFraction + paddingHeight,
+            ),
           ],
         ),
       ),
@@ -174,14 +186,20 @@ class _NextPage1State extends State<NextPage1> {
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),
             suffixIcon: Icon(icon, color: const Color(0xFF1B3C53)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(color: Color(0xFFD3D3D3), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),

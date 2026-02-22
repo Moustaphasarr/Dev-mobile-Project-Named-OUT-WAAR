@@ -29,7 +29,11 @@ class SaveDataService {
   }
 
   // Page Education : diplome, etablissement, competences
-  void saveEducationData(String diplome, String etablissement, String competencesCles) {
+  void saveEducationData(
+    String diplome,
+    String etablissement,
+    String competencesCles,
+  ) {
     registrationData.diplome = diplome;
     registrationData.etablissement = etablissement;
     registrationData.competencesCles = competencesCles;
@@ -38,14 +42,20 @@ class SaveDataService {
   // Page Security : finalisation avec password
   Future<User?> finalizeRegistration(String password) async {
     try {
+      if (!registrationData.isComplete()) {
+        throw Exception('Informations d\'inscription incomplètes.');
+      }
+      if ((registrationData.entrepriseOuPersonnel ?? '').isEmpty) {
+        throw Exception('Veuillez préciser votre statut.');
+      }
       registrationData.password = password;
 
       // 1. Créer l'utilisateur avec Firebase Auth
       UserCredential userCredential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-        email: registrationData.email!,
-        password: password,
-      );
+            email: registrationData.email!,
+            password: password,
+          );
 
       // 2. Créer le document Firestore
       await FirebaseFirestore.instance

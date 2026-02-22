@@ -30,7 +30,8 @@ class _SecurityPageState extends State<SecurityPage> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => const EnregistrerInfo(),
+        builder: (context) =>
+            EnregistrerInfo(password: _passwordController.text.trim()),
       ),
     );
   }
@@ -63,7 +64,7 @@ class _SecurityPageState extends State<SecurityPage> {
                       color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: Form(
@@ -110,7 +111,8 @@ class _SecurityPageState extends State<SecurityPage> {
                         },
                         onToggle: () {
                           setState(() {
-                            _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                            _isConfirmPasswordVisible =
+                                !_isConfirmPasswordVisible;
                           });
                         },
                       ),
@@ -134,7 +136,7 @@ class _SecurityPageState extends State<SecurityPage> {
                             backgroundColor: const Color(0xFF283A4F),
                             iconColor: Colors.white,
                             textColor: const Color(0xFF283A4F),
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 80),
@@ -143,7 +145,9 @@ class _SecurityPageState extends State<SecurityPage> {
                 ),
               ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+            SizedBox(
+              height: size.height * headerHeightFraction + paddingHeight,
+            ),
           ],
         ),
       ),
@@ -158,7 +162,11 @@ class _SecurityPageState extends State<SecurityPage> {
           width: double.infinity,
           child: Text(
             "Informations professionnel",
-            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF1B3C53)),
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1B3C53),
+            ),
             textAlign: TextAlign.center,
           ),
         ),
@@ -215,14 +223,20 @@ class _SecurityPageState extends State<SecurityPage> {
               ),
               onPressed: onToggle,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(color: Color(0xFFD3D3D3), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),

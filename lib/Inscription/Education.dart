@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'Security.dart';
 import 'button.dart';
+import '../services/save_data_service.dart';
 
 class EducationPage extends StatefulWidget {
   const EducationPage({super.key});
@@ -28,13 +29,17 @@ class _EducationPageState extends State<EducationPage> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    SaveDataService().saveEducationData(
+      _diplomaController.text.trim(),
+      _schoolController.text.trim(),
+      _skillsController.text.trim(),
+    );
+
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const SecurityPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const SecurityPage()));
   }
 
   @override
@@ -65,7 +70,7 @@ class _EducationPageState extends State<EducationPage> {
                       color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: Form(
@@ -136,7 +141,7 @@ class _EducationPageState extends State<EducationPage> {
                             backgroundColor: const Color(0xFF283A4F),
                             iconColor: Colors.white,
                             textColor: const Color(0xFF283A4F),
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 30),
@@ -145,7 +150,9 @@ class _EducationPageState extends State<EducationPage> {
                 ),
               ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+            SizedBox(
+              height: size.height * headerHeightFraction + paddingHeight,
+            ),
           ],
         ),
       ),
@@ -160,7 +167,11 @@ class _EducationPageState extends State<EducationPage> {
           width: double.infinity,
           child: Text(
             "Informations professionnel",
-            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF1B3C53)),
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1B3C53),
+            ),
             textAlign: TextAlign.center,
           ),
         ),
@@ -208,15 +219,23 @@ class _EducationPageState extends State<EducationPage> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),
-            suffixIcon: icon != null ? Icon(icon, color: Colors.grey[400]) : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            suffixIcon: icon != null
+                ? Icon(icon, color: Colors.grey[400])
+                : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(color: Color(0xFFD3D3D3), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),

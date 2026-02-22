@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'button.dart';
 import 'next_page1.dart';
+import '../services/save_data_service.dart';
 
 class InfoPage extends StatefulWidget {
   const InfoPage({super.key});
@@ -28,13 +29,17 @@ class _InfoPageState extends State<InfoPage> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    SaveDataService().saveInfoPageData(
+      _nomController.text.trim(),
+      _prenomController.text.trim(),
+      _emailController.text.trim(),
+    );
+
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const NextPage1(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const NextPage1()));
   }
 
   @override
@@ -65,7 +70,7 @@ class _InfoPageState extends State<InfoPage> {
                       color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: Form(
@@ -75,7 +80,10 @@ class _InfoPageState extends State<InfoPage> {
                     children: [
                       const Text(
                         "Informations personnelles",
-                        style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 50),
                       _buildLabeledField(
@@ -120,7 +128,9 @@ class _InfoPageState extends State<InfoPage> {
                           if (value == null || value.trim().isEmpty) {
                             return "L email est obligatoire";
                           }
-                          final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+                          final emailRegex = RegExp(
+                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                          );
                           if (!emailRegex.hasMatch(value.trim())) {
                             return "Veuillez entrer un email valide";
                           }
@@ -156,7 +166,9 @@ class _InfoPageState extends State<InfoPage> {
                 ),
               ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+            SizedBox(
+              height: size.height * headerHeightFraction + paddingHeight,
+            ),
           ],
         ),
       ),
@@ -192,14 +204,20 @@ class _InfoPageState extends State<InfoPage> {
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),
             suffixIcon: Icon(icon, color: const Color(0xFF1B3C53)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(color: Color(0xFFD3D3D3), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),

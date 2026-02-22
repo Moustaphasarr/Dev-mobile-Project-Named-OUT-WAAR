@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'Education.dart';
 import 'Home_Header.dart';
 import 'button.dart';
+import '../services/save_data_service.dart';
 
 class Status extends StatefulWidget {
   const Status({super.key});
@@ -25,13 +26,16 @@ class _StatusState extends State<Status> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    SaveDataService().saveStatusData(
+      _selectedType ?? 'Personnel',
+      _infoController.text.trim(),
+    );
+
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const EducationPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const EducationPage()));
   }
 
   @override
@@ -52,7 +56,10 @@ class _StatusState extends State<Status> {
               left: 0,
               right: 0,
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 25,
+                  vertical: 10,
+                ),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9F3EF),
@@ -62,7 +69,7 @@ class _StatusState extends State<Status> {
                       color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: Form(
@@ -85,7 +92,9 @@ class _StatusState extends State<Status> {
                 ),
               ),
             ),
-            SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+            SizedBox(
+              height: size.height * headerHeightFraction + paddingHeight,
+            ),
           ],
         ),
       ),
@@ -100,7 +109,11 @@ class _StatusState extends State<Status> {
           width: double.infinity,
           child: Text(
             "Informations professionnel",
-            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF1B3C53)),
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1B3C53),
+            ),
             textAlign: TextAlign.center,
           ),
         ),
@@ -135,14 +148,18 @@ class _StatusState extends State<Status> {
           initialValue: _selectedType,
           decoration: InputDecoration(
             hintText: hint,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 5,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
           ),
           items: const [
             DropdownMenuItem(value: 'Entreprise', child: Text('Entreprise')),
-            DropdownMenuItem(value: 'Personnel', child: Text('Usage personnel')),
+            DropdownMenuItem(
+              value: 'Personnel',
+              child: Text('Usage personnel'),
+            ),
           ],
           validator: (value) {
             if (value == null || value.isEmpty) {
@@ -160,7 +177,10 @@ class _StatusState extends State<Status> {
     );
   }
 
-  Widget _buildMultilineTextField({required String label, required String hint}) {
+  Widget _buildMultilineTextField({
+    required String label,
+    required String hint,
+  }) {
     return TextFormField(
       controller: _infoController,
       maxLines: 4,
@@ -179,10 +199,11 @@ class _StatusState extends State<Status> {
         labelText: label,
         hintText: hint,
         alignLabelWithHint: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 15,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       ),
     );
   }

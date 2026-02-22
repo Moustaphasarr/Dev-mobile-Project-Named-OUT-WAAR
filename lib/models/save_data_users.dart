@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-class SaveDataUsers {
 
+class SaveDataUsers {
   String? nom;
   String? prenom;
   String? email;
@@ -18,8 +18,7 @@ class SaveDataUsers {
         prenom != null &&
         email != null &&
         telephone != null &&
-        ville != null &&
-        password != null;
+        ville != null;
   }
 
   void clear() {
@@ -37,6 +36,10 @@ class SaveDataUsers {
   }
 
   Map<String, dynamic> toMap() {
+    final normalizedType =
+        (entrepriseOuPersonnel ?? '').toLowerCase() == 'entreprise'
+        ? 'entreprise'
+        : 'personnel';
     return {
       'nom': nom,
       'prenom': prenom,
@@ -44,6 +47,7 @@ class SaveDataUsers {
       'telephone': telephone,
       'ville': ville,
       'entrepriseOuPersonnel': entrepriseOuPersonnel,
+      'type': normalizedType,
       'info': info,
       'diplome': diplome,
       'etablissement': etablissement,

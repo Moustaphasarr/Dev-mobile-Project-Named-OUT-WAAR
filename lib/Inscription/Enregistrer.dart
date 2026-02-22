@@ -31,7 +31,6 @@ class EnregistrerInfo extends StatelessWidget {
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // 1. En-tête Focus Day
             const HomeHeader(),
 
             Positioned(
@@ -42,7 +41,6 @@ class EnregistrerInfo extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                // backgroundcolor : Backgroundcolors
                 color: Color(0xFFF9F3EF),
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: [
@@ -57,10 +55,8 @@ class EnregistrerInfo extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Titre de la section
-                  //_buildTitleSection(),
                   const Text(
-                  "Avec notre appli, le chômage ne dure pas  \net/ou trouvez les meilleurs talents \nsénégalais, simplement et rapidement.",
+                  "Vous etes sur le point de finaliser votre  \nprofil.Enregistrer vos information et \nenrechissez votre profil aprés création.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF1B3C53),
@@ -88,13 +84,13 @@ class EnregistrerInfo extends StatelessWidget {
                       onPressed: () => navigateToNextPage(context),
                     ),
 
-                    const SizedBox(height: 400),
+                    const SizedBox(height: 160),
                   ],
                 ),
               ),
               ),
 
-              SizedBox(height: size.height * headerHeightFraction + paddingHeight), 
+              SizedBox(height: size.height * headerHeightFraction + paddingHeight - 300), 
 
             ],
           ),

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'Status.dart';
+<<<<<<< HEAD
 import 'button.dart';
+=======
+import '../services/save_data_service.dart'; 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 
 class NextPage1 extends StatefulWidget {
   const NextPage1({super.key});
 
+<<<<<<< HEAD
   @override
   State<NextPage1> createState() => _NextPage1State();
 }
@@ -35,8 +40,29 @@ class _NextPage1State extends State<NextPage1> {
     );
   }
 
+=======
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
   @override
   Widget build(BuildContext context) {
+
+    final telephoneController = TextEditingController();
+    final villeController = TextEditingController();
+    final saveDataService = SaveDataService(); // AJOUTER
+
+    void navigateToNextPage(BuildContext context) async{
+        saveDataService.saveNextPage1Data(
+        telephoneController.text.trim(),
+        villeController.text.trim(),
+      );
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) =>  Status(),
+        ),
+      );
+    }
+
+
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35;
     const double overlap = 60;
@@ -66,6 +92,7 @@ class _NextPage1State extends State<NextPage1> {
                     )
                   ],
                 ),
+<<<<<<< HEAD
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -139,12 +166,77 @@ class _NextPage1State extends State<NextPage1> {
               ),
             ),
             SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+=======
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Informations personnelles",
+                      style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 50),
+
+                    buildLabeledField(
+                      "Numéro de téléphone", 
+                      "+221 77 XXX XX XX", 
+                      Icons.ring_volume,
+                      telephoneController,
+                    ),
+
+                    const SizedBox(height: 40),
+                    
+                    buildLabeledField(
+                      "Ville", 
+                      "Dakar,Sénégal", 
+                      Icons.map,
+                      villeController,
+                    ),
+
+                    const SizedBox(height: 40),
+
+
+                    const SizedBox(height: 25),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularNextButton(
+                          text: "Back",
+                          icon: Icons.arrow_back_outlined, 
+                          onPressed: () => Navigator.of(context).pop(),
+                          backgroundColor: const Color(0xFF283A4F),
+                          iconColor: Colors.white,
+                          textColor: const Color(0xFF283A4F),
+                        ),
+
+                        const SizedBox(width: 120),
+
+                        CircularNextButton(
+                          text: "Next",
+                          icon: Icons.arrow_forward_outlined, 
+                          onPressed:()  => navigateToNextPage(context),
+                          backgroundColor: const Color(0xFF283A4F),
+                          iconColor: Colors.white,
+                          textColor: const Color(0xFF283A4F), 
+                        )
+                      ],
+                    ),
+                    
+                    const SizedBox(height: 30), 
+                  ],
+                ),
+              ),
+            ),
+
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 100), 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           ],
         ),
       ),
     );
   }
 
+<<<<<<< HEAD
   Widget _buildLabeledField({
     required String label,
     required String hint,
@@ -153,6 +245,9 @@ class _NextPage1State extends State<NextPage1> {
     required String? Function(String?) validator,
     TextInputType keyboardType = TextInputType.text,
   }) {
+=======
+  Widget buildLabeledField(String label, String hint, IconData icon , TextEditingController controller) {
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -164,12 +259,18 @@ class _NextPage1State extends State<NextPage1> {
             color: Color(0xFF283A4F),
           ),
         ),
+<<<<<<< HEAD
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           validator: validator,
           keyboardType: keyboardType,
           autovalidateMode: AutovalidateMode.onUserInteraction,
+=======
+        const SizedBox(height: 8), 
+        TextField(
+          controller:controller,
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),

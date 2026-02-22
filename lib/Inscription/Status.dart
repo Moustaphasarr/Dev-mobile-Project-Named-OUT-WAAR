@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'Education.dart';
 import 'Home_Header.dart';
+=======
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 import 'button.dart';
+import '../services/save_data_service.dart'; 
 
+
+<<<<<<< HEAD
 class Status extends StatefulWidget {
   const Status({super.key});
 
@@ -33,6 +39,27 @@ class _StatusState extends State<Status> {
       ),
     );
   }
+=======
+class Status extends StatelessWidget {
+
+    final infoController = TextEditingController();
+    String? selectedEntreprise; // Pour stocker la valeur du dropdown
+    final saveDataService = SaveDataService();
+
+    void navigateToNextPage(BuildContext context) async{
+        saveDataService.saveStatusData(
+        selectedEntreprise ?? '', // Si rien sélectionné, envoyer string vide
+        infoController.text.trim(),
+      );
+
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const EducationPage(),
+        ),
+      );
+    }
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +77,7 @@ class _StatusState extends State<Status> {
             Positioned(
               top: size.height * headerHeightFraction - overlap,
               left: 0,
+<<<<<<< HEAD
               right: 0,
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
@@ -89,12 +117,66 @@ class _StatusState extends State<Status> {
               ),
             ),
             SizedBox(height: size.height * headerHeightFraction + paddingHeight),
+=======
+              right: 0,  
+              child :Container(
+              margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Color(0xFFF9F3EF),
+                borderRadius: BorderRadius.circular(25),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  )
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Titre de la section
+                  _buildTitleSection(),
+                  
+                  const SizedBox(height: 30),
+
+                  _buildDropdownField(
+                    label: "Entreprise/Usage personnel",
+                      hint: "Sélectionner une option",
+                      onChanged: (value) {
+                        selectedEntreprise = value; 
+                      },
+                  ),
+
+                  const SizedBox(height: 50),
+
+                  _buildMultilineTextField(
+                    label: "INfo",
+                    hint: "Consultant en cybersécurité, je suis passionné par ...",
+                    controller: infoController, 
+                  ),
+
+                  const SizedBox(height: 60),
+
+                  _buildNavigationButtons(context),
+                ],
+              ),
+            ),
+            ),
+            SizedBox(height: size.height * headerHeightFraction + paddingHeight - 200), 
+
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           ],
         ),
       ),
     );
   }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
   Widget _buildTitleSection() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -103,8 +185,13 @@ class _StatusState extends State<Status> {
           width: double.infinity,
           child: Text(
             "Informations professionnel",
+<<<<<<< HEAD
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Color(0xFF1B3C53)),
             textAlign: TextAlign.center,
+=======
+            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold,color: Color(0xFF1B3C53)),
+            textAlign: TextAlign.center, 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           ),
         ),
         SizedBox(height: 5),
@@ -118,14 +205,19 @@ class _StatusState extends State<Status> {
               decoration: TextDecoration.underline,
               color: Color(0xFF1B3C53),
             ),
+<<<<<<< HEAD
             textAlign: TextAlign.center,
+=======
+            textAlign: TextAlign.center, 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDropdownField({required String label, required String hint}) {
+  Widget _buildDropdownField({required String label, required String hint , required Function(String?) onChanged, 
+}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,6 +239,7 @@ class _StatusState extends State<Status> {
             DropdownMenuItem(value: 'Entreprise', child: Text('Entreprise')),
             DropdownMenuItem(value: 'Personnel', child: Text('Usage personnel')),
           ],
+<<<<<<< HEAD
           validator: (value) {
             if (value == null || value.isEmpty) {
               return "Veuillez selectionner un statut";
@@ -158,11 +251,15 @@ class _StatusState extends State<Status> {
               _selectedType = newValue;
             });
           },
+=======
+          onChanged: onChanged, 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
         ),
       ],
     );
   }
 
+<<<<<<< HEAD
   Widget _buildMultilineTextField({required String label, required String hint}) {
     return TextFormField(
       controller: _infoController,
@@ -178,6 +275,14 @@ class _StatusState extends State<Status> {
         }
         return null;
       },
+=======
+  Widget _buildMultilineTextField({required String label, required String hint,required TextEditingController controller, 
+}) {
+    return TextField(
+      maxLines: 4, 
+      minLines: 4,
+      controller: controller,
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -185,7 +290,11 @@ class _StatusState extends State<Status> {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
         ),
+<<<<<<< HEAD
         contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+=======
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15), 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
       ),
     );
   }
@@ -203,10 +312,18 @@ class _StatusState extends State<Status> {
           textColor: const Color(0xFF283A4F),
         ),
         const SizedBox(width: 80),
+<<<<<<< HEAD
         CircularNextButton(
           text: "NEXT",
           icon: Icons.arrow_forward_outlined,
           onPressed: _navigateToNextPage,
+=======
+
+        CircularNextButton(
+          text: "NEXT",
+          icon: Icons.arrow_forward_outlined,
+          onPressed:()  => navigateToNextPage(context), 
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           backgroundColor: const Color(0xFF283A4F),
           iconColor: Colors.white,
           textColor: const Color(0xFF283A4F),

@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'Home_Header.dart';
 import 'button.dart';
 import 'next_page1.dart';
+<<<<<<< HEAD
+=======
+import 'Home_Header.dart';
+import '../services/save_data_service.dart'; 
+
+
+
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 
 class InfoPage extends StatefulWidget {
   const InfoPage({super.key});
@@ -39,10 +47,44 @@ class _InfoPageState extends State<InfoPage> {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final size = MediaQuery.of(context).size;
     const double headerHeightFraction = 0.35;
     const double overlap = 60;
     const double paddingHeight = 1000;
+=======
+
+    final nomController = TextEditingController();
+    final prenomController = TextEditingController();
+    final emailController = TextEditingController();
+    final saveDataService = SaveDataService();
+
+  
+    void navigateToNextPage() async{
+
+
+        saveDataService.saveInfoPageData(
+        nomController.text.trim(),
+        prenomController.text.trim(),
+        emailController.text.trim(),
+      );
+
+      await Future.delayed(Duration(milliseconds: 300));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const NextPage1(), 
+        ), 
+      );
+    }
+
+    final size = MediaQuery.of(context).size;
+    const double headerHeightFraction = 0.35; 
+    const double overlap = 60; 
+
+    const double paddingHeight = 700; 
+
+    return Scaffold (
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
 
     return Scaffold(
       backgroundColor: const Color(0xFFF9F3EF),
@@ -68,6 +110,7 @@ class _InfoPageState extends State<InfoPage> {
                     )
                   ],
                 ),
+<<<<<<< HEAD
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -153,6 +196,71 @@ class _InfoPageState extends State<InfoPage> {
                       const SizedBox(height: 30),
                     ],
                   ),
+=======
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Informations personnelles",
+                      style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 50),
+
+                    buildLabeledField(
+                      "Nom", 
+                      "Votre nom", 
+                      Icons.account_circle,
+                      nomController,
+                    ),
+
+                    const SizedBox(height: 40),
+                    
+                    buildLabeledField(
+                      "Prenom", 
+                      "Votre prenom",
+                      Icons.account_circle, 
+                      prenomController,
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    buildLabeledField(
+                      "Email", 
+                      "Example@Gmail.com", 
+                      Icons.mark_email_unread, 
+                      emailController,
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularNextButton(
+                          text: "Back",
+                          icon: Icons.arrow_back_outlined, 
+                          onPressed: () => Navigator.of(context).pop(),
+                          backgroundColor: const Color(0xFF283A4F),
+                          iconColor: Colors.white,
+                          textColor: const Color(0xFF283A4F),
+                        ),
+
+                        const SizedBox(width: 120),
+
+                        CircularNextButton(
+                          text: "Next",
+                          icon: Icons.arrow_forward_outlined, 
+                          onPressed: navigateToNextPage,
+                          backgroundColor: const Color(0xFF283A4F),
+                          iconColor: Colors.white,
+                          textColor: const Color(0xFF283A4F), 
+                        )
+                      ],
+                    ),
+                    
+                    const SizedBox(height: 30), 
+                  ],
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
                 ),
               ),
             ),
@@ -163,6 +271,7 @@ class _InfoPageState extends State<InfoPage> {
     );
   }
 
+<<<<<<< HEAD
   Widget _buildLabeledField({
     required String label,
     required String hint,
@@ -171,6 +280,9 @@ class _InfoPageState extends State<InfoPage> {
     required String? Function(String?) validator,
     TextInputType keyboardType = TextInputType.text,
   }) {
+=======
+  Widget buildLabeledField(String label, String hint, IconData icon , TextEditingController controller) {
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -182,12 +294,19 @@ class _InfoPageState extends State<InfoPage> {
             color: Color(0xFF1B3C53),
           ),
         ),
+<<<<<<< HEAD
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           validator: validator,
           keyboardType: keyboardType,
           autovalidateMode: AutovalidateMode.onUserInteraction,
+=======
+        const SizedBox(height: 8), 
+
+        TextField(
+          controller: controller,
+>>>>>>> ed15af1f31544aed86457851b90b6422e163fa45
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),

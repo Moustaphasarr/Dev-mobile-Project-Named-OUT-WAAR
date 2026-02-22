@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:outwarr/interne/ProfilPage.dart';
 import 'package:outwarr/interne/RecherchePage.dart';
+import 'package:outwarr/interne/MessageriesPage.dart';
 
 class Acceuil extends StatefulWidget {
   const Acceuil({Key? key}) : super(key: key);
@@ -17,6 +18,7 @@ class _AcceuilState extends State<Acceuil> {
   String _prenomNom = '';
   String _currentUserId = '';
   Map<String, dynamic> _currentUserData = {};
+  int _unreadMessages = 0;
 
   static const Color navy = Color(0xFF1B3A4B);
   static const Color cream = Color(0xFFF9F3EF);
@@ -42,31 +44,80 @@ class _AcceuilState extends State<Acceuil> {
         _prenomNom =
             '${data['prenom'] ?? ''} ${data['nom'] ?? ''}'.trim();
       });
+      _listenUnread(uid);
     }
   }
 
-  // ── Query Firestore selon filtre ──────────────────────────────────────────
+  // Écouter les messages non lus en temps réel
+  void _listenUnread(String uid) {
+    FirebaseFirestore.instance
+        .collection('conversations')
+        .where('participants', arrayContains: uid)
+        .snapshots()
+        .listen((snap) {
+      int total = 0;
+      for (final doc in snap.docs) {
+        final data = doc.data();
+        total += (data['unread_$uid'] ?? 0) as int;
+      }
+      if (mounted) setState(() => _unreadMessages = total);
+    });
+  }
 
-  Query<Map<String, dynamic>> _buildQuery() {
-    Query<Map<String, dynamic>> q = FirebaseFirestore.instance
+  // ── Query : charge TOUTES les offres actives, filtre côté client ──────────
+  // (évite le besoin d'index composite Firestore)
+
+  Stream<QuerySnapshot> _buildStream() {
+    return FirebaseFirestore.instance
         .collection('offres')
-        .where('actif', isEqualTo: true);
+        .where('actif', isEqualTo: true)
+        .snapshots();
+  }
 
+  List<QueryDocumentSnapshot> _applyFilter(
+      List<QueryDocumentSnapshot> docs) {
+    List<QueryDocumentSnapshot> filtered = docs;
+
+    // Filtre par type
     if (selectedFilter != 'Tout' && selectedFilter != 'Plus récent') {
-      q = q.where('type', isEqualTo: selectedFilter);
+      filtered = filtered
+          .where((d) =>
+              (d.data() as Map<String, dynamic>)['type'] ==
+              selectedFilter)
+          .toList();
     }
 
-    q = q.orderBy('publishedDate', descending: true);
-    return q;
+    // Tri par date décroissante
+    filtered.sort((a, b) {
+      final da = (a.data() as Map<String, dynamic>)['publishedDate'];
+      final db = (b.data() as Map<String, dynamic>)['publishedDate'];
+      if (da == null && db == null) return 0;
+      if (da == null) return 1;
+      if (db == null) return -1;
+      try {
+        final dta = (da as dynamic).toDate() as DateTime;
+        final dtb = (db as dynamic).toDate() as DateTime;
+        return dtb.compareTo(dta);
+      } catch (_) {
+        return 0;
+      }
+    });
+
+    return filtered;
   }
 
   // ── Postuler ──────────────────────────────────────────────────────────────
 
   Future<void> _postuler(
       Map<String, dynamic> offre, String offreId) async {
-    if (_currentUserId.isEmpty) return;
+    if (_currentUserId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Veuillez vous connecter')),
+      );
+      return;
+    }
 
-    // Vérifier si déjà postulé
+    // Anti-doublons
     final existing = await FirebaseFirestore.instance
         .collection('candidatures')
         .where('candidatId', isEqualTo: _currentUserId)
@@ -85,7 +136,7 @@ class _AcceuilState extends State<Acceuil> {
       return;
     }
 
-    // Bottom sheet de candidature
+    // Bottom sheet candidature
     final TextEditingController msgCtrl = TextEditingController();
     final confirm = await showModalBottomSheet<bool>(
       context: context,
@@ -137,6 +188,8 @@ class _AcceuilState extends State<Acceuil> {
                               fontWeight: FontWeight.bold,
                               color: navy)),
                       Text(offre['titre'] ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               fontSize: 13,
                               color: Colors.grey.shade600)),
@@ -156,8 +209,7 @@ class _AcceuilState extends State<Acceuil> {
               controller: msgCtrl,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText:
-                    'Présentez-vous brièvement, vos motivations...',
+                hintText: 'Présentez-vous, vos motivations...',
                 hintStyle:
                     TextStyle(color: Colors.grey.shade400),
                 filled: true,
@@ -179,19 +231,17 @@ class _AcceuilState extends State<Acceuil> {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                          color: Colors.grey.shade300),
+                      side:
+                          BorderSide(color: Colors.grey.shade300),
                       padding: const EdgeInsets.symmetric(
                           vertical: 14),
                       shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.circular(12)),
                     ),
-                    onPressed: () =>
-                        Navigator.pop(ctx, false),
+                    onPressed: () => Navigator.pop(ctx, false),
                     child: const Text('Annuler',
-                        style:
-                            TextStyle(color: Colors.grey)),
+                        style: TextStyle(color: Colors.grey)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -206,12 +256,10 @@ class _AcceuilState extends State<Acceuil> {
                               BorderRadius.circular(12)),
                       elevation: 0,
                     ),
-                    onPressed: () =>
-                        Navigator.pop(ctx, true),
+                    onPressed: () => Navigator.pop(ctx, true),
                     child: const Text('Envoyer',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15)),
+                            color: Colors.white, fontSize: 15)),
                   ),
                 ),
               ],
@@ -224,39 +272,27 @@ class _AcceuilState extends State<Acceuil> {
     if (confirm != true) return;
 
     try {
-      // ── Sauvegarde dans collection "candidatures" ──────────────────
-      // AcceuilEntreprise filtre par entrepriseId → apparaît automatiquement
       await FirebaseFirestore.instance
           .collection('candidatures')
           .add({
-        // Candidat
         'candidatId': _currentUserId,
         'candidatNom': _prenomNom,
         'candidatEmail': _currentUserData['email'] ?? '',
-        'candidatTelephone':
-            _currentUserData['telephone'] ?? '',
-
-        // Offre
+        'candidatTelephone': _currentUserData['telephone'] ?? '',
         'offreId': offreId,
         'offreTitre': offre['titre'] ?? '',
         'offreType': offre['type'] ?? '',
-
-        // Entreprise (clé pour filtrage dans AcceuilEntreprise)
         'entrepriseId': offre['entrepriseId'] ?? '',
         'entrepriseNom': offre['entrepriseNom'] ?? '',
-
-        // Message et statut
         'message': msgCtrl.text.trim(),
         'statut': 'en attente',
         'dateSoumission': FieldValue.serverTimestamp(),
       });
-      // ──────────────────────────────────────────────────────────────
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content:
-                Text('✅ Candidature envoyée avec succès !'),
+            content: Text('✅ Candidature envoyée avec succès !'),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 3),
           ),
@@ -288,8 +324,7 @@ class _AcceuilState extends State<Acceuil> {
           child: GestureDetector(
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                  builder: (_) => const ProfilPage()),
+              MaterialPageRoute(builder: (_) => const ProfilPage()),
             ),
             child: const CircleAvatar(
               backgroundColor: navy,
@@ -297,19 +332,66 @@ class _AcceuilState extends State<Acceuil> {
             ),
           ),
         ),
-        title: Text(
-          _prenomNom.isNotEmpty ? _prenomNom : 'Accueil',
-          style: const TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w500),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _prenomNom.isNotEmpty ? 'Bonjour 👋' : 'Accueil',
+              style: TextStyle(
+                  color: Colors.grey.shade500,
+                  fontSize: 12,
+                  fontWeight: FontWeight.normal),
+            ),
+            if (_prenomNom.isNotEmpty)
+              Text(
+                _prenomNom,
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600),
+              ),
+          ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.chat_bubble_outline,
-                color: Colors.black),
-            onPressed: () {},
+          // Bouton messagerie avec badge non lus
+          Stack(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chat_bubble_outline_rounded,
+                    color: Colors.black),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const MessageriesPage()),
+                ),
+              ),
+              if (_unreadMessages > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        _unreadMessages > 9
+                            ? '9+'
+                            : '$_unreadMessages',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(
@@ -317,7 +399,7 @@ class _AcceuilState extends State<Acceuil> {
           // ── Filtres ──────────────────────────────────────────────────
           Container(
             height: 50,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -335,37 +417,47 @@ class _AcceuilState extends State<Acceuil> {
             ),
           ),
 
-          // ── Liste StreamBuilder ───────────────────────────────────────
+          // ── Liste des offres ──────────────────────────────────────────
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: _buildQuery().snapshots(),
+              stream: _buildStream(),
               builder: (context, snapshot) {
+                // Chargement
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
                   return const Center(
-                    child: CircularProgressIndicator(
-                        color: navy),
+                    child:
+                        CircularProgressIndicator(color: navy),
                   );
                 }
 
+                // Erreur
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(32),
                       child: Column(
                         mainAxisAlignment:
                             MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.error_outline,
-                              size: 56,
-                              color: Colors.grey.shade400),
-                          const SizedBox(height: 12),
+                          Icon(Icons.wifi_off_rounded,
+                              size: 64,
+                              color: Colors.grey.shade300),
+                          const SizedBox(height: 16),
                           Text(
-                            'Erreur de chargement.\nVérifiez les index Firestore dans la console Firebase.',
+                            'Impossible de charger les offres',
+                            style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Vérifiez votre connexion\nou les règles Firestore',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                color: Colors.grey.shade600,
-                                fontSize: 14),
+                                fontSize: 13,
+                                color: Colors.grey.shade400),
                           ),
                         ],
                       ),
@@ -373,8 +465,12 @@ class _AcceuilState extends State<Acceuil> {
                   );
                 }
 
-                if (!snapshot.hasData ||
-                    snapshot.data!.docs.isEmpty) {
+                // Appliquer le filtre côté client
+                final allDocs = snapshot.data?.docs ?? [];
+                final docs = _applyFilter(allDocs);
+
+                // Vide
+                if (docs.isEmpty) {
                   return Center(
                     child: Column(
                       mainAxisAlignment:
@@ -384,31 +480,33 @@ class _AcceuilState extends State<Acceuil> {
                             size: 72,
                             color: Colors.grey.shade300),
                         const SizedBox(height: 16),
-                        Text('Aucune offre disponible',
-                            style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.grey.shade500,
-                                fontWeight:
-                                    FontWeight.w500)),
+                        Text(
+                          selectedFilter == 'Tout'
+                              ? 'Aucune offre disponible'
+                              : 'Aucune offre "$selectedFilter"',
+                          style: TextStyle(
+                              fontSize: 17,
+                              color: Colors.grey.shade500,
+                              fontWeight: FontWeight.w500),
+                        ),
                         const SizedBox(height: 8),
                         Text('Revenez plus tard',
                             style: TextStyle(
                                 fontSize: 14,
-                                color:
-                                    Colors.grey.shade400)),
+                                color: Colors.grey.shade400)),
                       ],
                     ),
                   );
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: snapshot.data!.docs.length,
+                  padding: const EdgeInsets.fromLTRB(
+                      16, 8, 16, 24),
+                  itemCount: docs.length,
                   itemBuilder: (context, index) {
-                    final doc = snapshot.data!.docs[index];
                     final data =
-                        doc.data() as Map<String, dynamic>;
-                    return _buildJobCard(data, doc.id);
+                        docs[index].data() as Map<String, dynamic>;
+                    return _buildJobCard(data, docs[index].id);
                   },
                 );
               },
@@ -426,17 +524,26 @@ class _AcceuilState extends State<Acceuil> {
                     builder: (_) => const RecherchePage()));
             return;
           }
+          if (index == 2) {
+            // Formation — à implémenter
+            return;
+          }
           setState(() => _selectedIndex = index);
         },
         selectedItemColor: navy,
         unselectedItemColor: Colors.grey,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home), label: 'Accueil'),
+              icon: Icon(Icons.home_rounded), label: 'Accueil'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.search), label: 'Rechercher'),
+              icon: Icon(Icons.search_rounded),
+              label: 'Rechercher'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.school), label: 'Formation'),
+              icon: Icon(Icons.school_rounded),
+              label: 'Formation'),
         ],
       ),
     );
@@ -451,19 +558,29 @@ class _AcceuilState extends State<Acceuil> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected ? navy : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: isSelected ? navy : Colors.grey.shade300),
+              color: isSelected ? navy : Colors.grey.shade300,
+              width: 1.2),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                      color: navy.withOpacity(0.2),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2))
+                ]
+              : [],
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.black,
+            color: isSelected ? Colors.white : Colors.black87,
             fontWeight:
                 isSelected ? FontWeight.w600 : FontWeight.normal,
+            fontSize: 13,
           ),
         ),
       ),
@@ -478,6 +595,11 @@ class _AcceuilState extends State<Acceuil> {
     final bool isStage = type == 'Stage';
     final List competences = job['competences'] ?? [];
 
+    // Vérifier si l'URL est valide (http/https seulement)
+    final bool hasValidPhoto = photoUrl.isNotEmpty &&
+        (photoUrl.startsWith('http://') ||
+            photoUrl.startsWith('https://'));
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -487,13 +609,13 @@ class _AcceuilState extends State<Acceuil> {
           BoxShadow(
               color: Colors.grey.shade200,
               blurRadius: 12,
-              offset: const Offset(0, 5))
+              offset: const Offset(0, 4))
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Infos ────────────────────────────────────────────────────
+          // ── En-tête ──────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -502,28 +624,30 @@ class _AcceuilState extends State<Acceuil> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Logo
+                    // Logo entreprise
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 50,
+                      height: 50,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8EEF1),
+                        color: cream,
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: Colors.grey.shade200),
                       ),
-                      child: photoUrl.isNotEmpty
+                      child: hasValidPhoto
                           ? ClipRRect(
                               borderRadius:
-                                  BorderRadius.circular(12),
+                                  BorderRadius.circular(11),
                               child: Image.network(
                                 photoUrl,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) =>
                                     const Icon(Icons.business,
-                                        color: navy),
+                                        color: navy, size: 26),
                               ),
                             )
                           : const Icon(Icons.business,
-                              color: navy),
+                              color: navy, size: 26),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -531,15 +655,20 @@ class _AcceuilState extends State<Acceuil> {
                         crossAxisAlignment:
                             CrossAxisAlignment.start,
                         children: [
-                          Text(job['titre'] ?? 'Sans titre',
-                              style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 2),
-                          Text(job['entrepriseNom'] ?? '—',
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey.shade600)),
+                          Text(
+                            job['titre'] ?? 'Sans titre',
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1A2733)),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            job['entrepriseNom'] ?? '—',
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey.shade600),
+                          ),
                         ],
                       ),
                     ),
@@ -549,61 +678,43 @@ class _AcceuilState extends State<Acceuil> {
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: isStage
-                            ? Colors.orange.withOpacity(0.12)
-                            : navy.withOpacity(0.1),
+                            ? Colors.orange.shade50
+                            : navy.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isStage
+                              ? Colors.orange.shade300
+                              : navy.withOpacity(0.2),
+                          width: 1,
+                        ),
                       ),
-                      child: Text(type,
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: isStage
-                                  ? Colors.orange
-                                  : navy)),
+                      child: Text(
+                        type.isEmpty ? '—' : type,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: isStage
+                                ? Colors.orange.shade700
+                                : navy),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
 
-                // Localisation + date
-                Row(
+                // Localisation + durée + date
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 4,
                   children: [
-                    Icon(Icons.location_on_outlined,
-                        size: 14,
-                        color: Colors.grey.shade500),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(job['location'] ?? '—',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600)),
-                    ),
-                    const SizedBox(width: 12),
-                    Icon(Icons.access_time,
-                        size: 14,
-                        color: Colors.grey.shade500),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(
-                          _formatDate(job['publishedDate']),
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600)),
-                    ),
+                    _meta(Icons.location_on_outlined,
+                        job['location'] ?? '—'),
+                    _meta(Icons.access_time_rounded,
+                        _formatDate(job['publishedDate'])),
                     if (job['duree'] != null &&
-                        job['duree'] != '') ...[
-                      const SizedBox(width: 10),
-                      Icon(Icons.timelapse,
-                          size: 14,
-                          color: Colors.grey.shade500),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(job['duree'],
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade600)),
-                      ),
-                    ],
+                        job['duree'] != '')
+                      _meta(Icons.timelapse_rounded,
+                          job['duree']),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -614,12 +725,12 @@ class _AcceuilState extends State<Acceuil> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade700,
-                      height: 1.4),
+                      fontSize: 13,
+                      color: Colors.grey.shade600,
+                      height: 1.5),
                 ),
 
-                // Compétences chips
+                // Compétences
                 if (competences.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Wrap(
@@ -650,12 +761,13 @@ class _AcceuilState extends State<Acceuil> {
 
                 // Salaire
                 if (job['salaire'] != null &&
-                    job['salaire'] != '') ...[
+                    job['salaire'].toString().isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       const Icon(Icons.attach_money_rounded,
-                          size: 15, color: navy),
+                          size: 16, color: navy),
+                      const SizedBox(width: 2),
                       Text(job['salaire'],
                           style: const TextStyle(
                               fontSize: 13,
@@ -671,18 +783,29 @@ class _AcceuilState extends State<Acceuil> {
                   child: TextButton(
                     onPressed: () =>
                         _showDetailOffre(context, job, docId),
-                    child: const Text('Voir plus',
-                        style: TextStyle(
-                            color: navy,
-                            fontWeight: FontWeight.w600)),
+                    style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Voir plus',
+                            style: TextStyle(
+                                color: navy,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13)),
+                        SizedBox(width: 2),
+                        Icon(Icons.chevron_right_rounded,
+                            color: navy, size: 16),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          // ── Image entreprise ──────────────────────────────────────────
-          if (photoUrl.isNotEmpty)
+          // ── Image de l'entreprise ─────────────────────────────────────
+          if (hasValidPhoto)
             ClipRRect(
               child: Image.network(
                 photoUrl,
@@ -695,37 +818,39 @@ class _AcceuilState extends State<Acceuil> {
                     height: 180,
                     color: Colors.grey.shade100,
                     child: const Center(
-                      child: CircularProgressIndicator(
-                          color: navy, strokeWidth: 2),
-                    ),
+                        child: CircularProgressIndicator(
+                            color: navy, strokeWidth: 2)),
                   );
                 },
                 errorBuilder: (_, __, ___) => Container(
-                  height: 180,
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.image,
-                      size: 50, color: Colors.grey),
+                  height: 80,
+                  color: cream,
+                  child: Center(
+                    child: Icon(Icons.image_not_supported_outlined,
+                        color: Colors.grey.shade400, size: 32),
+                  ),
                 ),
               ),
             )
           else
             Container(
-              height: 100,
-              color: const Color(0xFFE8EEF1),
+              height: 70,
+              color: cream,
               child: Center(
                 child: Text(
                   job['entrepriseNom'] ?? '',
                   style: TextStyle(
-                      color: navy.withOpacity(0.4),
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15),
+                      color: navy.withOpacity(0.35),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: 1),
                 ),
               ),
             ),
 
           // ── Bouton postuler ───────────────────────────────────────────
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -733,16 +858,16 @@ class _AcceuilState extends State<Acceuil> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: navy,
                   padding:
-                      const EdgeInsets.symmetric(vertical: 14),
+                      const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
                 ),
                 icon: const Icon(Icons.send_rounded,
-                    color: Colors.white, size: 18),
+                    color: Colors.white, size: 17),
                 label: const Text("Postuler à l'offre",
                     style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: Colors.white)),
               ),
@@ -753,20 +878,40 @@ class _AcceuilState extends State<Acceuil> {
     );
   }
 
+  // ── Meta info (icône + texte) ─────────────────────────────────────────────
+
+  Widget _meta(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: Colors.grey.shade500),
+        const SizedBox(width: 3),
+        Text(text,
+            style: TextStyle(
+                fontSize: 12, color: Colors.grey.shade600)),
+      ],
+    );
+  }
+
   // ── Detail bottom sheet ───────────────────────────────────────────────────
 
   void _showDetailOffre(
       BuildContext context, Map<String, dynamic> job, String docId) {
     final List competences = job['competences'] ?? [];
+    final String photoUrl = job['entreprisePhoto'] ?? '';
+    final bool hasValidPhoto = photoUrl.isNotEmpty &&
+        (photoUrl.startsWith('http://') ||
+            photoUrl.startsWith('https://'));
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => DraggableScrollableSheet(
-        initialChildSize: 0.75,
+        initialChildSize: 0.8,
         maxChildSize: 0.95,
-        minChildSize: 0.4,
-        builder: (ctx, sc) => Container(
+        minChildSize: 0.5,
+        builder: (_, sc) => Container(
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius:
@@ -787,6 +932,7 @@ class _AcceuilState extends State<Acceuil> {
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
+                // Header dégradé
                 Container(
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(16),
@@ -795,35 +941,77 @@ class _AcceuilState extends State<Acceuil> {
                         colors: [navy, Color(0xFF2A5470)]),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Text(job['titre'] ?? '',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text(job['entrepriseNom'] ?? '',
-                          style: TextStyle(
-                              color:
-                                  Colors.white.withOpacity(0.8),
-                              fontSize: 14)),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          _detailChip(Icons.location_on_outlined,
-                              job['location'] ?? ''),
-                          if (job['duree'] != null &&
-                              job['duree'] != '') ...[
-                            const SizedBox(width: 8),
-                            _detailChip(Icons.timelapse,
-                                job['duree']),
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.15),
+                          borderRadius:
+                              BorderRadius.circular(12),
+                        ),
+                        child: hasValidPhoto
+                            ? ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(12),
+                                child: Image.network(photoUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        const Icon(
+                                            Icons.business_rounded,
+                                            color: Colors.white,
+                                            size: 28)),
+                              )
+                            : const Icon(Icons.business_rounded,
+                                color: Colors.white, size: 28),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(job['titre'] ?? '',
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight:
+                                        FontWeight.bold)),
+                            const SizedBox(height: 4),
+                            Text(job['entrepriseNom'] ?? '',
+                                style: TextStyle(
+                                    color: Colors.white
+                                        .withOpacity(0.8),
+                                    fontSize: 13)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                _detailChip(
+                                    Icons.location_on_outlined,
+                                    job['location'] ?? ''),
+                                if (job['duree'] != null &&
+                                    job['duree'] != '')
+                                  _detailChip(Icons.timelapse,
+                                      job['duree']),
+                              ],
+                            ),
                           ],
-                        ],
+                        ),
                       ),
                     ],
                   ),
+                ),
+
+                // Description
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text('Description',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: navy)),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -834,6 +1022,8 @@ class _AcceuilState extends State<Acceuil> {
                           color: Colors.grey.shade700,
                           height: 1.6)),
                 ),
+
+                // Compétences
                 if (competences.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   const Padding(
@@ -845,7 +1035,7 @@ class _AcceuilState extends State<Acceuil> {
                             fontWeight: FontWeight.bold,
                             color: navy)),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16),
@@ -857,29 +1047,36 @@ class _AcceuilState extends State<Acceuil> {
                                 padding:
                                     const EdgeInsets.symmetric(
                                         horizontal: 14,
-                                        vertical: 6),
+                                        vertical: 7),
                                 decoration: BoxDecoration(
                                   color: cream,
                                   borderRadius:
                                       BorderRadius.circular(20),
+                                  border: Border.all(
+                                      color: navy.withOpacity(
+                                          0.2)),
                                 ),
                                 child: Text(c.toString(),
                                     style: const TextStyle(
                                         fontSize: 13,
-                                        color: navy)),
+                                        color: navy,
+                                        fontWeight:
+                                            FontWeight.w500)),
                               ))
                           .toList(),
                     ),
                   ),
                 ],
                 const SizedBox(height: 24),
+
+                // Bouton postuler
                 Padding(
                   padding:
                       const EdgeInsets.fromLTRB(16, 0, 16, 32),
                   child: SizedBox(
                     width: double.infinity,
                     height: 52,
-                    child: ElevatedButton(
+                    child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: navy,
                         shape: RoundedRectangleBorder(
@@ -887,15 +1084,17 @@ class _AcceuilState extends State<Acceuil> {
                                 BorderRadius.circular(14)),
                         elevation: 0,
                       ),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _postuler(job, docId);
-                      },
-                      child: const Text('Postuler maintenant',
+                      icon: const Icon(Icons.send_rounded,
+                          color: Colors.white, size: 18),
+                      label: const Text('Postuler maintenant',
                           style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w600)),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _postuler(job, docId);
+                      },
                     ),
                   ),
                 ),
@@ -910,7 +1109,7 @@ class _AcceuilState extends State<Acceuil> {
   Widget _detailChip(IconData icon, String text) {
     return Container(
       padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.2),
         borderRadius: BorderRadius.circular(20),
@@ -918,7 +1117,7 @@ class _AcceuilState extends State<Acceuil> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 13),
+          Icon(icon, color: Colors.white, size: 12),
           const SizedBox(width: 4),
           Text(text,
               style: const TextStyle(
@@ -935,7 +1134,7 @@ class _AcceuilState extends State<Acceuil> {
       final diff = DateTime.now().difference(dt);
       if (diff.inDays == 0) return 'Aujourd\'hui';
       if (diff.inDays == 1) return 'Hier';
-      if (diff.inDays < 7) return 'Il y a ${diff.inDays} j';
+      if (diff.inDays < 7) return 'Il y a ${diff.inDays}j';
       if (diff.inDays < 30)
         return 'Il y a ${(diff.inDays / 7).floor()} sem.';
       return 'Il y a ${(diff.inDays / 30).floor()} mois';

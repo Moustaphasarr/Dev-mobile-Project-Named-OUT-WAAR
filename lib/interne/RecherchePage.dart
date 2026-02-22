@@ -14,6 +14,7 @@ class _RecherchePageState extends State<RecherchePage>
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
   String _selectedType = 'Tout';
+  int _lastTabIndex = 0;
 
   static const Color navy = Color(0xFF1B3C53);
   static const Color cream = Color(0xFFF9F3EF);
@@ -35,7 +36,10 @@ class _RecherchePageState extends State<RecherchePage>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
-      // Reset filtres au changement d'onglet
+      // Reset uniquement lors d'un vrai changement d'onglet.
+      if (_tabController.index == _lastTabIndex) return;
+      _lastTabIndex = _tabController.index;
+      if (!mounted) return;
       setState(() {
         _selectedType = 'Tout';
         _searchQuery = '';
@@ -274,26 +278,39 @@ class _OffresTab extends StatelessWidget {
   const _OffresTab(
       {required this.searchQuery, required this.selectedType});
 
+  DateTime _readDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('offres')
           .where('actif', isEqualTo: true)
-          .orderBy('publishedDate', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
               child: CircularProgressIndicator(color: navy));
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        final allDocs = snapshot.data?.docs ?? const [];
+        if (snapshot.hasError && allDocs.isEmpty) {
+          return _empty(
+            Icons.wifi_off_rounded,
+            'Erreur de chargement',
+            '${snapshot.error}',
+          );
+        }
+        if (allDocs.isEmpty) {
           return _empty(Icons.work_outline, 'Aucune offre disponible',
               'Revenez plus tard');
         }
 
         // Filtrage local
-        var docs = snapshot.data!.docs.where((doc) {
+        var docs = allDocs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           final titre =
               (data['titre'] ?? '').toString().toLowerCase();
@@ -316,6 +333,12 @@ class _OffresTab extends StatelessWidget {
 
           return matchSearch && matchType;
         }).toList();
+
+        docs.sort((a, b) {
+          final ad = (a.data() as Map<String, dynamic>)['publishedDate'];
+          final bd = (b.data() as Map<String, dynamic>)['publishedDate'];
+          return _readDate(bd).compareTo(_readDate(ad));
+        });
 
         if (docs.isEmpty) {
           return _empty(Icons.search_off_rounded, 'Aucun résultat',
@@ -578,24 +601,37 @@ class _FormationsTab extends StatelessWidget {
   const _FormationsTab(
       {required this.searchQuery, required this.selectedNiveau});
 
+  DateTime _readDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('formations')
-          .orderBy('dateAjout', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
               child: CircularProgressIndicator(color: navy));
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        final allDocs = snapshot.data?.docs ?? const [];
+        if (snapshot.hasError && allDocs.isEmpty) {
+          return _empty(
+            Icons.wifi_off_rounded,
+            'Erreur de chargement',
+            '${snapshot.error}',
+          );
+        }
+        if (allDocs.isEmpty) {
           return _empty(Icons.school_outlined, 'Aucune formation disponible',
               'Revenez plus tard');
         }
 
-        var docs = snapshot.data!.docs.where((doc) {
+        var docs = allDocs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           final titre =
               (data['titre'] ?? '').toString().toLowerCase();
@@ -615,6 +651,12 @@ class _FormationsTab extends StatelessWidget {
 
           return matchSearch && matchNiveau;
         }).toList();
+
+        docs.sort((a, b) {
+          final ad = (a.data() as Map<String, dynamic>)['dateAjout'];
+          final bd = (b.data() as Map<String, dynamic>)['dateAjout'];
+          return _readDate(bd).compareTo(_readDate(ad));
+        });
 
         if (docs.isEmpty) {
           return _empty(Icons.search_off_rounded, 'Aucun résultat',

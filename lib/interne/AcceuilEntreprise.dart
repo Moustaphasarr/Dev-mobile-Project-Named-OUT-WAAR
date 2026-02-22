@@ -745,6 +745,12 @@ class _StatCard extends StatelessWidget {
 // ─── Onglet Candidatures ─────────────────────────────────────────────────────
 
 class _CandidaturesTab extends StatelessWidget {
+  DateTime _readDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -752,17 +758,28 @@ class _CandidaturesTab extends StatelessWidget {
       stream: FirebaseFirestore.instance
           .collection('candidatures')
           .where('entrepriseId', isEqualTo: uid)
-          .orderBy('dateSoumission', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        final docs = (snapshot.data?.docs ?? []).toList();
+        if (snapshot.hasError && docs.isEmpty) {
+          return _emptyState(
+            Icons.wifi_off_rounded,
+            'Erreur de chargement',
+            '${snapshot.error}',
+          );
+        }
+        if (docs.isEmpty) {
           return _emptyState(Icons.inbox_outlined, 'Aucune candidature reçue',
               'Les candidatures apparaîtront ici');
         }
-        final docs = snapshot.data!.docs;
+        docs.sort((a, b) {
+          final ad = (a.data() as Map<String, dynamic>)['dateSoumission'];
+          final bd = (b.data() as Map<String, dynamic>)['dateSoumission'];
+          return _readDate(bd).compareTo(_readDate(ad));
+        });
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: docs.length,
@@ -908,6 +925,12 @@ class _CandidatureCard extends StatelessWidget {
 // ─── Onglet Offres ────────────────────────────────────────────────────────────
 
 class _OffresTab extends StatelessWidget {
+  DateTime _readDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -915,17 +938,28 @@ class _OffresTab extends StatelessWidget {
       stream: FirebaseFirestore.instance
           .collection('offres')
           .where('entrepriseId', isEqualTo: uid)
-          .orderBy('publishedDate', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        final docs = (snapshot.data?.docs ?? []).toList();
+        if (snapshot.hasError && docs.isEmpty) {
+          return _emptyState(
+            Icons.wifi_off_rounded,
+            'Erreur de chargement',
+            '${snapshot.error}',
+          );
+        }
+        if (docs.isEmpty) {
           return _emptyState(Icons.work_outline, 'Aucune offre publiée',
               'Utilisez le bouton + pour publier votre première offre');
         }
-        final docs = snapshot.data!.docs;
+        docs.sort((a, b) {
+          final ad = (a.data() as Map<String, dynamic>)['publishedDate'];
+          final bd = (b.data() as Map<String, dynamic>)['publishedDate'];
+          return _readDate(bd).compareTo(_readDate(ad));
+        });
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: docs.length,

@@ -39,11 +39,14 @@ class _MessageriesPageState extends State<MessageriesPage> {
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 20)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: false,
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
       ),
       body: StreamBuilder<QuerySnapshot>(
         // Toutes les conversations où l'utilisateur est participant
@@ -137,77 +140,93 @@ class _ConversationTile extends StatelessWidget {
     final int unread = data['unread_$currentUid'] ?? 0;
     final dynamic lastTime = data['lastMessageTime'];
 
-    return ListTile(
-      onTap: () {
-        // Marquer comme lu
-        FirebaseFirestore.instance
-            .collection('conversations')
-            .doc(convId)
-            .update({'unread_$currentUid': 0});
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ChatPage(
-              convId: convId,
-              otherUid: otherUid,
-              otherNom: otherNom,
-              otherType: otherType,
-            ),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade200,
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-        );
-      },
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      leading: _avatar(otherNom, otherType),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(otherNom,
-                style: TextStyle(
-                    fontWeight: unread > 0
-                        ? FontWeight.bold
-                        : FontWeight.w500,
-                    fontSize: 15,
-                    color: Colors.black87)),
-          ),
-          Text(_formatTime(lastTime),
-              style: TextStyle(
-                  fontSize: 11,
-                  color: unread > 0 ? navy : Colors.grey.shade500)),
         ],
       ),
-      subtitle: Row(
-        children: [
-          Expanded(
-            child: Text(
-              lastMessage.isEmpty ? 'Aucun message' : lastMessage,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                color: unread > 0
-                    ? Colors.black87
-                    : Colors.grey.shade500,
-                fontWeight: unread > 0
-                    ? FontWeight.w500
-                    : FontWeight.normal,
+      child: ListTile(
+        onTap: () {
+          // Marquer comme lu
+          FirebaseFirestore.instance
+              .collection('conversations')
+              .doc(convId)
+              .update({'unread_$currentUid': 0});
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ChatPage(
+                convId: convId,
+                otherUid: otherUid,
+                otherNom: otherNom,
+                otherType: otherType,
               ),
             ),
-          ),
-          if (unread > 0)
-            Container(
-              margin: const EdgeInsets.only(left: 6),
-              padding: const EdgeInsets.all(5),
-              decoration: const BoxDecoration(
-                  color: navy, shape: BoxShape.circle),
-              child: Text('$unread',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold)),
+          );
+        },
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        leading: _avatar(otherNom, otherType),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(otherNom,
+                  style: TextStyle(
+                      fontWeight: unread > 0
+                          ? FontWeight.bold
+                          : FontWeight.w600,
+                      fontSize: 15,
+                      color: Colors.black87)),
             ),
-        ],
+            Text(_formatTime(lastTime),
+                style: TextStyle(
+                    fontSize: 11,
+                    color: unread > 0 ? navy : Colors.grey.shade500)),
+          ],
+        ),
+        subtitle: Row(
+          children: [
+            Expanded(
+              child: Text(
+                lastMessage.isEmpty ? 'Aucun message' : lastMessage,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: unread > 0
+                      ? Colors.black87
+                      : Colors.grey.shade500,
+                  fontWeight: unread > 0
+                      ? FontWeight.w500
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+            if (unread > 0)
+              Container(
+                margin: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: navy,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text('$unread',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold)),
+              ),
+          ],
+        ),
       ),
     );
   }

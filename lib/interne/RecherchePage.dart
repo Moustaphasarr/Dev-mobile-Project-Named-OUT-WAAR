@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:outwarr/interne/FormationsPage.dart';
 
 class RecherchePage extends StatefulWidget {
   const RecherchePage({Key? key}) : super(key: key);
@@ -82,23 +84,13 @@ class _RecherchePageState extends State<RecherchePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      const Text(
-                        'Rechercher',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                  const Text(
+                    'Rechercher',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   // Barre de recherche
@@ -226,6 +218,32 @@ class _RecherchePageState extends State<RecherchePage>
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 1,
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.pop(context);
+          } else if (index == 2) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const FormationsPage()),
+            );
+          }
+        },
+        selectedItemColor: navy,
+        unselectedItemColor: Colors.grey,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(
+              icon: Icon(Icons.home_rounded), label: 'Accueil'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.search_rounded), label: 'Rechercher'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.school_rounded), label: 'Formation'),
+        ],
       ),
     );
   }
@@ -668,7 +686,8 @@ class _FormationsTab extends StatelessWidget {
           itemCount: docs.length,
           itemBuilder: (ctx, i) {
             final data = docs[i].data() as Map<String, dynamic>;
-            return _FormationCard(data: data);
+            final docId = docs[i].id;
+            return _FormationCard(data: data, docId: docId);
           },
         );
       },
@@ -678,12 +697,13 @@ class _FormationsTab extends StatelessWidget {
 
 class _FormationCard extends StatelessWidget {
   final Map<String, dynamic> data;
+  final String docId;
 
   static const Color navy = Color(0xFF1B3C53);
   static const Color cream = Color(0xFFF9F3EF);
   static const Color accent = Color(0xFFD4956A);
 
-  const _FormationCard({required this.data});
+  const _FormationCard({required this.data, required this.docId});
 
   @override
   Widget build(BuildContext context) {
@@ -806,7 +826,7 @@ class _FormationCard extends StatelessWidget {
                       elevation: 0,
                     ),
                     onPressed: () =>
-                        _showDetailFormation(context, data),
+                        _showDetailFormation(context, data, docId),
                     child: const Text(
                       'Voir les détails',
                       style: TextStyle(
@@ -837,12 +857,12 @@ class _FormationCard extends StatelessWidget {
   }
 
   void _showDetailFormation(
-      BuildContext context, Map<String, dynamic> data) {
+      BuildContext context, Map<String, dynamic> data, String docId) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _DetailFormationSheet(data: data),
+      builder: (ctx) => _DetailFormationSheet(data: data, docId: docId),
     );
   }
 }
@@ -1083,12 +1103,13 @@ class _DetailOffreSheet extends StatelessWidget {
 
 class _DetailFormationSheet extends StatelessWidget {
   final Map<String, dynamic> data;
+  final String docId;
 
   static const Color navy = Color(0xFF1B3C53);
   static const Color cream = Color(0xFFF9F3EF);
   static const Color accent = Color(0xFFD4956A);
 
-  const _DetailFormationSheet({required this.data});
+  const _DetailFormationSheet({required this.data, required this.docId});
 
   @override
   Widget build(BuildContext context) {
@@ -1230,15 +1251,42 @@ class _DetailFormationSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content:
-                              Text('✅ Inscription envoyée !'),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
+                    onPressed: () async {
+                      // Enregistrer l'inscription dans Firestore
+                      final uid = FirebaseAuth.instance.currentUser?.uid;
+                      final candidatNom = FirebaseAuth.instance.currentUser?.displayName ??
+                          FirebaseAuth.instance.currentUser?.email ?? 'Candidat';
+                      try {
+                        await FirebaseFirestore.instance.collection('inscriptions').add({
+                          'formationId': docId,
+                          'formationTitre': data['titre'] ?? '',
+                          'entrepriseId': data['entrepriseId'] ?? '',
+                          'candidatId': uid,
+                          'candidatNom': candidatNom,
+                          'candidatEmail': FirebaseAuth.instance.currentUser?.email,
+                          'message': '',
+                          'statut': 'en attente',
+                          'dateSoumission': FieldValue.serverTimestamp(),
+                        });
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('✅ Inscription envoyée !'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Erreur: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
                     },
                     child: const Text("S'inscrire à la formation",
                         style: TextStyle(

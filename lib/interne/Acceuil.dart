@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:outwarr/interne/ProfilPage.dart';
 import 'package:outwarr/interne/RecherchePage.dart';
+import 'package:outwarr/interne/FormationsPage.dart';
 import 'package:outwarr/interne/MessageriesPage.dart';
 
 class Acceuil extends StatefulWidget {
@@ -353,7 +354,6 @@ class _AcceuilState extends State<Acceuil> {
           ],
         ),
         actions: [
-          // Bouton messagerie avec badge non lus
           Stack(
             children: [
               IconButton(
@@ -396,7 +396,6 @@ class _AcceuilState extends State<Acceuil> {
       ),
       body: Column(
         children: [
-          // ── Filtres ──────────────────────────────────────────────────
           Container(
             height: 50,
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -416,13 +415,10 @@ class _AcceuilState extends State<Acceuil> {
               ],
             ),
           ),
-
-          // ── Liste des offres ──────────────────────────────────────────
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: _buildStream(),
               builder: (context, snapshot) {
-                // Chargement
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
                   return const Center(
@@ -431,7 +427,6 @@ class _AcceuilState extends State<Acceuil> {
                   );
                 }
 
-                // Erreur
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
@@ -465,11 +460,9 @@ class _AcceuilState extends State<Acceuil> {
                   );
                 }
 
-                // Appliquer le filtre côté client
                 final allDocs = snapshot.data?.docs ?? [];
                 final docs = _applyFilter(allDocs);
 
-                // Vide
                 if (docs.isEmpty) {
                   return Center(
                     child: Column(
@@ -501,7 +494,7 @@ class _AcceuilState extends State<Acceuil> {
 
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(
-                      16, 8, 16, 24),
+                      0, 8, 0, 24),
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
                     final data =
@@ -519,13 +512,16 @@ class _AcceuilState extends State<Acceuil> {
         onTap: (index) {
           if (index == 1) {
             Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const RecherchePage()));
+              context,
+              MaterialPageRoute(builder: (_) => const RecherchePage()),
+            );
             return;
           }
           if (index == 2) {
-            // Formation — à implémenter
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FormationsPage()),
+            );
             return;
           }
           setState(() => _selectedIndex = index);
@@ -537,19 +533,21 @@ class _AcceuilState extends State<Acceuil> {
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home_rounded), label: 'Accueil'),
+            icon: Icon(Icons.home_rounded),
+            label: 'Accueil',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.search_rounded),
-              label: 'Rechercher'),
+            icon: Icon(Icons.search_rounded),
+            label: 'Rechercher',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.school_rounded),
-              label: 'Formation'),
+            icon: Icon(Icons.school_rounded),
+            label: 'Formation',
+          ),
         ],
       ),
     );
   }
-
-  // ── Filter chip ───────────────────────────────────────────────────────────
 
   Widget _chip(String label) {
     final isSelected = selectedFilter == label;
@@ -604,7 +602,7 @@ class _AcceuilState extends State<Acceuil> {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(
               color: Colors.grey.shade200,

@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:outwarr/Inscription/Home_Header.dart';
 import 'package:outwarr/Inscription/button.dart';
 
@@ -24,6 +28,8 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
 
   String _selectedInternshipType = 'Stage académique';
   bool _isLoading = false;
+  Uint8List? _selectedOfferImageBytes;
+  String? _selectedOfferImageName;
 
   static const Color navy = Color(0xFF1B3C53);
   static const Color cream = Color(0xFFF9F3EF);
@@ -55,8 +61,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
           .doc(user.uid)
           .get();
 
-      Map<String, dynamic> userData =
-          userDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
 
       // Compétences → liste
       List<String> skills = _skillsController.text
@@ -65,11 +70,12 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
           .where((s) => s.isNotEmpty)
           .toList();
 
+      final uploadedOfferImageUrl = await _uploadOfferImage(user.uid);
+
       // ─── Sauvegarde dans la collection "offres" ──────────────────────────
       await FirebaseFirestore.instance.collection('offres').add({
         // Champs principaux (compatibles avec RecherchePage & AcceuilEntreprise)
         'titre': _titleController.text.trim(),
-        'entrepriseNom': _companyController.text.trim(),
         'description': _descriptionController.text.trim(),
         'location': _locationController.text.trim(),
         'type': 'Stage', // Toujours "Stage" pour filtrer facilement
@@ -85,6 +91,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
             ? _companyController.text.trim()
             : '${userData['prenom'] ?? ''} ${userData['nom'] ?? ''}'.trim(),
         'entreprisePhoto': userData['photoUrl'] ?? '',
+        'offreImageUrl': uploadedOfferImageUrl ?? '',
 
         // Timestamps & statut
         'publishedDate': FieldValue.serverTimestamp(),
@@ -118,6 +125,40 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
     }
   }
 
+  Future<void> _pickOfferImage() async {
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'images', extensions: ['jpg', 'jpeg', 'png', 'webp']),
+      ],
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _selectedOfferImageBytes = bytes;
+      _selectedOfferImageName = file.name.isEmpty ? 'image' : file.name;
+    });
+  }
+
+  Future<String?> _uploadOfferImage(String uid) async {
+    if (_selectedOfferImageBytes == null) return null;
+
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final ext =
+        (_selectedOfferImageName?.split('.').last.toLowerCase() ?? 'jpg');
+    final ref = FirebaseStorage.instance
+        .ref()
+        .child('offres')
+        .child(uid)
+        .child('offre_$timestamp.$ext');
+
+    await ref.putData(
+      _selectedOfferImageBytes!,
+      SettableMetadata(contentType: 'image/$ext'),
+    );
+    return ref.getDownloadURL();
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -127,9 +168,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
     return Scaffold(
       backgroundColor: cream,
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: navy),
-            )
+          ? const Center(child: CircularProgressIndicator(color: navy))
           : SingleChildScrollView(
               child: Stack(
                 children: [
@@ -166,8 +205,11 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                                     color: navy.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.school_rounded,
-                                      color: navy, size: 24),
+                                  child: const Icon(
+                                    Icons.school_rounded,
+                                    color: navy,
+                                    size: 24,
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 const Expanded(
@@ -188,8 +230,9 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                               child: Text(
                                 'Sera enregistrée dans la collection "offres"',
                                 style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey.shade500),
+                                  fontSize: 12,
+                                  color: Colors.grey.shade500,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 28),
@@ -240,7 +283,8 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                                 "Stage d'été",
                               ],
                               (value) => setState(
-                                  () => _selectedInternshipType = value!),
+                                () => _selectedInternshipType = value!,
+                              ),
                             ),
                             const SizedBox(height: 20),
 
@@ -270,6 +314,8 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                               Icons.stars_rounded,
                               _skillsController,
                             ),
+                            const SizedBox(height: 20),
+                            _buildOfferImagePicker(),
                             const SizedBox(height: 32),
 
                             // ── Récapitulatif visuel ───────────────────────
@@ -279,12 +325,17 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                                 color: navy.withOpacity(0.06),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                    color: navy.withOpacity(0.15), width: 1),
+                                  color: navy.withOpacity(0.15),
+                                  width: 1,
+                                ),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.info_outline_rounded,
-                                      color: navy, size: 20),
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    color: navy,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
@@ -303,8 +354,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
 
                             // ── Boutons ────────────────────────────────────
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 CircularNextButton(
                                   text: "Annuler",
@@ -333,9 +383,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
                   ),
                   // Espace minimum pour le Stack
                   SizedBox(
-                    height: size.height * headerHeightFraction -
-                        overlap +
-                        900,
+                    height: size.height * headerHeightFraction - overlap + 900,
                   ),
                 ],
               ),
@@ -344,6 +392,73 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
+
+  Widget _buildOfferImagePicker() {
+    final hasImage = _selectedOfferImageBytes != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Image de l\'offre (optionnel)',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: navy,
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: _pickOfferImage,
+          borderRadius: BorderRadius.circular(15),
+          child: Container(
+            width: double.infinity,
+            height: 170,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: const Color(0xFFD3D3D3), width: 1.5),
+            ),
+            child: hasImage
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.memory(
+                      _selectedOfferImageBytes!,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(
+                        Icons.add_photo_alternate_outlined,
+                        color: navy,
+                        size: 36,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Selectionner une image locale',
+                        style: TextStyle(
+                          color: navy,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        if (_selectedOfferImageName != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _selectedOfferImageName!,
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _buildTextField(
     String label,
@@ -355,11 +470,14 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: navy)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: navy,
+          ),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
@@ -368,16 +486,19 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
             hintStyle: TextStyle(color: Colors.grey[400]),
             suffixIcon: Icon(icon, color: navy),
             contentPadding: const EdgeInsets.symmetric(
-                horizontal: 15, vertical: 15),
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide:
-                  const BorderSide(color: Colors.grey, width: 1),
+              borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
-                  color: Color(0xFFD3D3D3), width: 1.5),
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
@@ -400,11 +521,14 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: navy)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: navy,
+          ),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
@@ -413,16 +537,19 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400]),
             contentPadding: const EdgeInsets.symmetric(
-                horizontal: 15, vertical: 15),
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide:
-                  const BorderSide(color: Colors.grey, width: 1),
+              borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
-                  color: Color(0xFFD3D3D3), width: 1.5),
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
@@ -445,26 +572,32 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: navy)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: navy,
+          ),
+        ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: value,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.symmetric(
-                horizontal: 15, vertical: 15),
+              horizontal: 15,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
-              borderSide:
-                  const BorderSide(color: Colors.grey, width: 1),
+              borderSide: const BorderSide(color: Colors.grey, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
-                  color: Color(0xFFD3D3D3), width: 1.5),
+                color: Color(0xFFD3D3D3),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
@@ -472,8 +605,7 @@ class _PublishInternshipPageState extends State<PublishInternshipPage> {
             ),
           ),
           items: items
-              .map((item) =>
-                  DropdownMenuItem(value: item, child: Text(item)))
+              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
               .toList(),
           onChanged: onChanged,
         ),

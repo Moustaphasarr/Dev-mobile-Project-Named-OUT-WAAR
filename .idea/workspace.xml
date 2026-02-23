@@ -5,16 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7af846f4-a9e2-472a-a510-7c2040ad707b" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/outwarr/lib/accueil/accueil.dart" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/lib/accueil/accueil.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/lib/login/formulaire.dart" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/lib/login/formulaire.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugin_registrant.h" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugin_registrant.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/linux/flutter/generated_plugins.cmake" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugin_registrant.h" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugin_registrant.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/windows/flutter/generated_plugins.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugin_registrant.h" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugin_registrant.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/linux/flutter/generated_plugins.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugin_registrant.h" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugin_registrant.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/outwarr/outwarr/windows/flutter/generated_plugins.cmake" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,9 +25,9 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 7
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
   <component name="ProjectId" id="356vuFnZpxgRX1Riio1ZLcyQdsi" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -44,8 +42,9 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "brancheDeDeveloppement",
     "last_opened_file_path": "C:/Users/HP/Dev-mobile-Project-Named-OUT-WAAR",
+    "settings.editor.selected.configurable": "AndroidSdkUpdater",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>

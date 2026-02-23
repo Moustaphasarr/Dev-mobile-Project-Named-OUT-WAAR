@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "260649898302",
+    "project_id": "outwaar",
+    "storage_bucket": "outwaar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:260649898302:android:700eb60230e55cff6bdc6f",
+        "android_client_info": {
+          "package_name": "com.example.outwarr"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2QQWVXT1-9qy941g6cGYdQKhWYfBAi5A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:260649898302:android:f15ee20aad37284d6bdc6f",
+        "android_client_info": {
+          "package_name": "sn.ugb.outwaar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2QQWVXT1-9qy941g6cGYdQKhWYfBAi5A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
